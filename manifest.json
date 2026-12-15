@@ -55,6 +55,14 @@
       "label": "Editar líneas de comanda"
     },
     {
+      "id": "subject.restaurante.rest-comanda.read",
+      "label": "Ver comandas y cocina"
+    },
+    {
+      "id": "subject.restaurante.rest-comanda.write",
+      "label": "Imprimir y atender comandas"
+    },
+    {
       "id": "subject.restaurante.rest-modifier-group.read",
       "label": "Ver Modificadores"
     },
@@ -223,10 +231,26 @@
           "permission": "subject.restaurante.rest-public-order.read"
         },
         {
+          "id": "menu-restaurante-tomar-pedido",
+          "label": "Tomar pedido",
+          "pageId": "restaurante.menu-tactil",
+          "order": 5,
+          "path": "tomar-pedido",
+          "permission": "subject.restaurante.rest-comanda.read"
+        },
+        {
+          "id": "menu-restaurante-cocina",
+          "label": "Cocina y barra",
+          "pageId": "restaurante.kds",
+          "order": 6,
+          "path": "cocina",
+          "permission": "subject.restaurante.rest-comanda.read"
+        },
+        {
           "id": "menu-rest-modifier-group",
           "label": "Modificadores",
           "pageId": "restaurante.rest-modifier-group",
-          "order": 50,
+          "order": 70,
           "path": "rest-modifier-group",
           "permission": "subject.restaurante.rest-modifier-group.read"
         },
@@ -234,7 +258,7 @@
           "id": "menu-rest-modifier",
           "label": "Opciones de modificadores",
           "pageId": "restaurante.rest-modifier",
-          "order": 60,
+          "order": 80,
           "path": "rest-modifier",
           "permission": "subject.restaurante.rest-modifier.read"
         },
@@ -242,7 +266,7 @@
           "id": "menu-rest-station",
           "label": "Estaciones",
           "pageId": "restaurante.rest-station",
-          "order": 70,
+          "order": 90,
           "path": "rest-station",
           "permission": "subject.restaurante.rest-station.read"
         },
@@ -250,7 +274,7 @@
           "id": "menu-rest-category-station",
           "label": "Categorías por estación",
           "pageId": "restaurante.rest-category-station",
-          "order": 80,
+          "order": 100,
           "path": "rest-category-station",
           "permission": "subject.restaurante.rest-category-station.read"
         },
@@ -258,7 +282,7 @@
           "id": "menu-rest-recipe",
           "label": "Recetas",
           "pageId": "restaurante.rest-recipe",
-          "order": 90,
+          "order": 110,
           "path": "rest-recipe",
           "permission": "subject.restaurante.rest-recipe.read"
         },
@@ -266,7 +290,7 @@
           "id": "menu-rest-recipe-line",
           "label": "Insumos de recetas",
           "pageId": "restaurante.rest-recipe-line",
-          "order": 100,
+          "order": 120,
           "path": "rest-recipe-line",
           "permission": "subject.restaurante.rest-recipe-line.read"
         },
@@ -274,7 +298,7 @@
           "id": "menu-rest-payment",
           "label": "Pagos",
           "pageId": "restaurante.rest-payment",
-          "order": 110,
+          "order": 130,
           "path": "rest-payment",
           "permission": "subject.restaurante.rest-payment.read"
         },
@@ -282,7 +306,7 @@
           "id": "menu-rest-print-log",
           "label": "Impresiones",
           "pageId": "restaurante.rest-print-log",
-          "order": 120,
+          "order": 140,
           "path": "rest-print-log",
           "permission": "subject.restaurante.rest-print-log.read"
         },
@@ -290,7 +314,7 @@
           "id": "menu-rest-audit-log",
           "label": "Bitácora",
           "pageId": "restaurante.rest-audit-log",
-          "order": 130,
+          "order": 150,
           "path": "rest-audit-log",
           "permission": "subject.restaurante.rest-audit-log.read"
         },
@@ -298,7 +322,7 @@
           "id": "menu-rest-settings",
           "label": "Modos de operación",
           "pageId": "restaurante.rest-settings",
-          "order": 140,
+          "order": 160,
           "path": "rest-settings",
           "permission": "subject.restaurante.rest-settings.read"
         },
@@ -306,7 +330,7 @@
           "id": "menu-rest-status-def",
           "label": "Estados",
           "pageId": "restaurante.rest-status-def",
-          "order": 150,
+          "order": 170,
           "path": "rest-status-def",
           "permission": "subject.restaurante.rest-status-def.read"
         },
@@ -314,7 +338,7 @@
           "id": "menu-rest-qr-token",
           "label": "Códigos QR",
           "pageId": "restaurante.rest-qr-token",
-          "order": 160,
+          "order": 180,
           "path": "rest-qr-token",
           "permission": "subject.restaurante.rest-qr-token.read"
         },
@@ -322,7 +346,7 @@
           "id": "menu-rest-api-key",
           "label": "Llaves de API",
           "pageId": "restaurante.rest-api-key",
-          "order": 170,
+          "order": 190,
           "path": "rest-api-key",
           "permission": "subject.restaurante.rest-api-key.read"
         },
@@ -330,7 +354,7 @@
           "id": "menu-rest-webhook",
           "label": "Webhooks",
           "pageId": "restaurante.rest-webhook",
-          "order": 180,
+          "order": 200,
           "path": "rest-webhook",
           "permission": "subject.restaurante.rest-webhook.read"
         }
@@ -362,6 +386,16 @@
       "id": "restaurante.rest-public-order",
       "path": "rest-public-order",
       "permission": "subject.restaurante.rest-public-order.read"
+    },
+    {
+      "id": "restaurante.menu-tactil",
+      "path": "tomar-pedido",
+      "permission": "subject.restaurante.rest-comanda.read"
+    },
+    {
+      "id": "restaurante.kds",
+      "path": "cocina",
+      "permission": "subject.restaurante.rest-comanda.read"
     },
     {
       "id": "restaurante.rest-modifier-group",
@@ -483,6 +517,7 @@
     "rest-check": "rest-check",
     "rest-public-order": "rest-public-order",
     "rest-check-line": "rest-check-line",
+    "rest-comanda": "rest-comanda",
     "rest-modifier-group": "rest-modifier-group",
     "rest-modifier": "rest-modifier",
     "rest-station": "rest-station",

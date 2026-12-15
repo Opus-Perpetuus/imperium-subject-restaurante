@@ -20,6 +20,7 @@ import { qr_module } from "./modules/rest-qr-token/rest-qr-token.routes.ts";
 import { api_key_module } from "./modules/rest-api-key/rest-api-key.routes.ts";
 import { webhook_module } from "./modules/rest-webhook/rest-webhook.routes.ts";
 import { public_module } from "./modules/public/public.routes.ts";
+import { comanda_module } from "./modules/rest-comanda/rest-comanda.routes.ts";
 import { seed_demo } from "./seed.ts";
 import { retry_due_deliveries } from "./domain/webhooks.ts";
 
@@ -43,6 +44,7 @@ export const SUBJECT = define_subject({
     check_module,
     inbox_module,
     line_module,
+    comanda_module,
     modifier_group_module,
     modifier_module,
     station_module,
