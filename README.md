@@ -31,3 +31,7 @@ Solo variables de entorno del servicio de la app:
 Datos en Postgres (el núcleo aplica el DDL de `src/tables.ts`). Los productos
 vienen de Almacén. Pruebas: `bun run test`. Planes y requisitos: carpeta de
 planes del equipo (restaurante.md).
+
+## Kit
+
+`vendor/kit` es el submódulo [`Opus-Perpetuus/imperium-core-kit`](https://github.com/Opus-Perpetuus/imperium-core-kit) (rama `dev-yael`), no una copia del código. Clona con `git clone --recurse-submodules`; si falta, `git submodule update --init --recursive`. Para actualizar el kit: `git -C vendor/kit pull origin dev-yael`, pruebas, y commit del puntero.
