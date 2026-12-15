@@ -5,7 +5,7 @@ import { API, SLUG, SUBJECT_ID } from "./helpers.kit.ts";
 import { build_kds_page, CAPTURA_PAGES, captura_routes, href } from "./captura.defs.ts";
 
 const comanda_routes = define_routes({
-  "GET /rest-comanda/menu": async (ctx) => ({ data: await touch_menu(ctx.query.get("branch_id") ?? "") }),
+  "GET /rest-comanda/menu": async (ctx) => ({ data: await touch_menu(ctx.query.get("branch_id") ?? "", ctx.data) }),
   "GET /rest-comanda/:id/estaciones": async (ctx) => ({ data: await print_status(ctx.data, ctx.params.id!) }),
   "GET /rest-comanda/:id/vista-previa": async (ctx) => ({ data: await preview_order(ctx.data, ctx.params.id!, ctx.query.get("station_id") || null) }),
   "POST /rest-comanda/:id/imprimir": async (ctx) => {

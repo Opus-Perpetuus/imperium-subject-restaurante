@@ -45,8 +45,22 @@ export function set_menu_source(fn: MenuSource | null): void {
   source = fn ?? (() => from_almacen());
 }
 
-export async function load_menu(branch_id: string): Promise<MenuItem[]> {
-  return (await source(branch_id)).filter((i) => i.disponible && i.price_cents >= 0);
+/**
+ * Menú de una sucursal. Con `data`, aplica el menú central: precio y disponibilidad propios de la
+ * sucursal (`rest_branch_menu`) sobre el precio base de Almacén (multi-sucursal, fase 3).
+ */
+export async function load_menu(branch_id: string, data?: KirletDataClient): Promise<MenuItem[]> {
+  let items = await source(branch_id);
+  if (data && branch_id) {
+    const rows = (await data.findMany("rest_branch_menu", { where: { branch_id }, limit: 5000 })).filter((r) => r.is_active !== false);
+    const by = new Map(rows.map((r) => [String(r.product_id), r]));
+    items = items.map((i) => {
+      const o = by.get(i.id);
+      if (!o) return i;
+      return { ...i, price_cents: o.precio_cents === null || o.precio_cents === undefined ? i.price_cents : Number(o.precio_cents), disponible: o.disponible === false ? false : i.disponible };
+    });
+  }
+  return items.filter((i) => i.disponible && i.price_cents >= 0);
 }
 
 /** Estación de un producto: la del producto, si no la de su categoría, si no ninguna. */

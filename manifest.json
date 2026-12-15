@@ -159,6 +159,38 @@
       "label": "Editar Precios de listas"
     },
     {
+      "id": "subject.restaurante.rest-customer.read",
+      "label": "Ver Clientes frecuentes"
+    },
+    {
+      "id": "subject.restaurante.rest-customer.write",
+      "label": "Editar Clientes frecuentes"
+    },
+    {
+      "id": "subject.restaurante.rest-reservation.read",
+      "label": "Ver Reservas y lista de espera"
+    },
+    {
+      "id": "subject.restaurante.rest-reservation.write",
+      "label": "Editar Reservas y lista de espera"
+    },
+    {
+      "id": "subject.restaurante.rest-branch.read",
+      "label": "Ver Sucursales"
+    },
+    {
+      "id": "subject.restaurante.rest-branch.write",
+      "label": "Editar Sucursales"
+    },
+    {
+      "id": "subject.restaurante.rest-branch-menu.read",
+      "label": "Ver Precios por sucursal"
+    },
+    {
+      "id": "subject.restaurante.rest-branch-menu.write",
+      "label": "Editar Precios por sucursal"
+    },
+    {
       "id": "subject.restaurante.rest-print-log.read",
       "label": "Ver Impresiones"
     },
@@ -375,10 +407,34 @@
           "permission": "subject.restaurante.rest-cobro.read"
         },
         {
+          "id": "menu-restaurante-utilidad",
+          "label": "Utilidad",
+          "pageId": "restaurante.utilidad",
+          "order": 8,
+          "path": "utilidad",
+          "permission": "subject.restaurante.rest-cobro.read"
+        },
+        {
+          "id": "menu-restaurante-reparto-propinas",
+          "label": "Reparto de propinas",
+          "pageId": "restaurante.reparto-propinas",
+          "order": 9,
+          "path": "reparto-de-propinas",
+          "permission": "subject.restaurante.rest-cobro.read"
+        },
+        {
+          "id": "menu-restaurante-consolidado",
+          "label": "Consolidado de sucursales",
+          "pageId": "restaurante.consolidado",
+          "order": 20,
+          "path": "consolidado",
+          "permission": "subject.restaurante.rest-cobro.read"
+        },
+        {
           "id": "menu-rest-price-list",
           "label": "Listas de precios",
           "pageId": "restaurante.rest-price-list",
-          "order": 180,
+          "order": 210,
           "path": "rest-price-list",
           "permission": "subject.restaurante.rest-price-list.read"
         },
@@ -386,15 +442,47 @@
           "id": "menu-rest-price-list-item",
           "label": "Precios de listas",
           "pageId": "restaurante.rest-price-list-item",
-          "order": 190,
+          "order": 220,
           "path": "rest-price-list-item",
           "permission": "subject.restaurante.rest-price-list-item.read"
+        },
+        {
+          "id": "menu-restaurante-clientes",
+          "label": "Clientes frecuentes",
+          "pageId": "restaurante.rest-customer",
+          "order": 11,
+          "path": "rest-customer",
+          "permission": "subject.restaurante.rest-customer.read"
+        },
+        {
+          "id": "menu-restaurante-reservas",
+          "label": "Reservas",
+          "pageId": "restaurante.rest-reservation",
+          "order": 3,
+          "path": "rest-reservation",
+          "permission": "subject.restaurante.rest-reservation.read"
+        },
+        {
+          "id": "menu-restaurante-sucursales",
+          "label": "Sucursales",
+          "pageId": "restaurante.rest-branch",
+          "order": 18,
+          "path": "rest-branch",
+          "permission": "subject.restaurante.rest-branch.read"
+        },
+        {
+          "id": "menu-restaurante-precios-sucursal",
+          "label": "Precios por sucursal",
+          "pageId": "restaurante.rest-branch-menu",
+          "order": 19,
+          "path": "rest-branch-menu",
+          "permission": "subject.restaurante.rest-branch-menu.read"
         },
         {
           "id": "menu-rest-print-log",
           "label": "Impresiones",
           "pageId": "restaurante.rest-print-log",
-          "order": 200,
+          "order": 270,
           "path": "rest-print-log",
           "permission": "subject.restaurante.rest-print-log.read"
         },
@@ -402,7 +490,7 @@
           "id": "menu-rest-audit-log",
           "label": "Bitácora",
           "pageId": "restaurante.rest-audit-log",
-          "order": 210,
+          "order": 280,
           "path": "rest-audit-log",
           "permission": "subject.restaurante.rest-audit-log.read"
         },
@@ -410,7 +498,7 @@
           "id": "menu-rest-settings",
           "label": "Modos de operación",
           "pageId": "restaurante.rest-settings",
-          "order": 220,
+          "order": 290,
           "path": "rest-settings",
           "permission": "subject.restaurante.rest-settings.read"
         },
@@ -418,7 +506,7 @@
           "id": "menu-rest-status-def",
           "label": "Estados",
           "pageId": "restaurante.rest-status-def",
-          "order": 230,
+          "order": 300,
           "path": "rest-status-def",
           "permission": "subject.restaurante.rest-status-def.read"
         },
@@ -426,7 +514,7 @@
           "id": "menu-rest-qr-token",
           "label": "Códigos QR",
           "pageId": "restaurante.rest-qr-token",
-          "order": 240,
+          "order": 310,
           "path": "rest-qr-token",
           "permission": "subject.restaurante.rest-qr-token.read"
         },
@@ -434,7 +522,7 @@
           "id": "menu-rest-api-key",
           "label": "Llaves de API",
           "pageId": "restaurante.rest-api-key",
-          "order": 250,
+          "order": 320,
           "path": "rest-api-key",
           "permission": "subject.restaurante.rest-api-key.read"
         },
@@ -442,7 +530,7 @@
           "id": "menu-rest-webhook",
           "label": "Webhooks",
           "pageId": "restaurante.rest-webhook",
-          "order": 260,
+          "order": 330,
           "path": "rest-webhook",
           "permission": "subject.restaurante.rest-webhook.read"
         }
@@ -541,6 +629,21 @@
       "permission": "subject.restaurante.rest-cobro.read"
     },
     {
+      "id": "restaurante.utilidad",
+      "path": "utilidad",
+      "permission": "subject.restaurante.rest-cobro.read"
+    },
+    {
+      "id": "restaurante.consolidado",
+      "path": "consolidado",
+      "permission": "subject.restaurante.rest-cobro.read"
+    },
+    {
+      "id": "restaurante.reparto-propinas",
+      "path": "reparto-de-propinas",
+      "permission": "subject.restaurante.rest-cobro.read"
+    },
+    {
       "id": "restaurante.rest-price-list",
       "path": "rest-price-list",
       "permission": "subject.restaurante.rest-price-list.read"
@@ -549,6 +652,26 @@
       "id": "restaurante.rest-price-list-item",
       "path": "rest-price-list-item",
       "permission": "subject.restaurante.rest-price-list-item.read"
+    },
+    {
+      "id": "restaurante.rest-customer",
+      "path": "rest-customer",
+      "permission": "subject.restaurante.rest-customer.read"
+    },
+    {
+      "id": "restaurante.rest-reservation",
+      "path": "rest-reservation",
+      "permission": "subject.restaurante.rest-reservation.read"
+    },
+    {
+      "id": "restaurante.rest-branch",
+      "path": "rest-branch",
+      "permission": "subject.restaurante.rest-branch.read"
+    },
+    {
+      "id": "restaurante.rest-branch-menu",
+      "path": "rest-branch-menu",
+      "permission": "subject.restaurante.rest-branch-menu.read"
     },
     {
       "id": "restaurante.rest-print-log",
@@ -648,6 +771,10 @@
     "rest-cobro": "rest-cobro",
     "rest-price-list": "rest-price-list",
     "rest-price-list-item": "rest-price-list-item",
+    "rest-customer": "rest-customer",
+    "rest-reservation": "rest-reservation",
+    "rest-branch": "rest-branch",
+    "rest-branch-menu": "rest-branch-menu",
     "rest-print-log": "rest-print-log",
     "rest-audit-log": "rest-audit-log",
     "rest-settings": "rest-settings",

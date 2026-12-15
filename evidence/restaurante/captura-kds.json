@@ -40,7 +40,7 @@
    "extra": ""
   },
   {
-   "step": "acción relativa api://rest-comanda/rchk_320e34a7fec849a6/agregar",
+   "step": "acción relativa api://rest-comanda/rchk_93c8ac7df1fa4d19/agregar",
    "ok": true,
    "extra": ""
   },
@@ -50,7 +50,7 @@
    "extra": ""
   },
   {
-   "step": "acción relativa api://rest-comanda/rchk_320e34a7fec849a6/agregar",
+   "step": "acción relativa api://rest-comanda/rchk_93c8ac7df1fa4d19/agregar",
    "ok": true,
    "extra": ""
   },
@@ -60,7 +60,7 @@
    "extra": ""
   },
   {
-   "step": "acción relativa api://rest-comanda/rchk_320e34a7fec849a6/agregar",
+   "step": "acción relativa api://rest-comanda/rchk_93c8ac7df1fa4d19/agregar",
    "ok": true,
    "extra": ""
   },
@@ -70,7 +70,7 @@
    "extra": ""
   },
   {
-   "step": "acción relativa api://rest-comanda/linea/rlin_50856a9ed8a941aa/mas",
+   "step": "acción relativa api://rest-comanda/linea/rlin_ec5615c18d984009/mas",
    "ok": true,
    "extra": ""
   },
@@ -80,7 +80,7 @@
    "extra": ""
   },
   {
-   "step": "acción relativa api://rest-comanda/linea/rlin_50856a9ed8a941aa/editar",
+   "step": "acción relativa api://rest-comanda/linea/rlin_ec5615c18d984009/editar",
    "ok": true,
    "extra": ""
   },
@@ -120,7 +120,7 @@
    "extra": ""
   },
   {
-   "step": "acción relativa api://rest-check/rchk_320e34a7fec849a6/confirm",
+   "step": "acción relativa api://rest-check/rchk_93c8ac7df1fa4d19/confirm",
    "ok": true,
    "extra": ""
   },
@@ -143,7 +143,7 @@
    ]
   },
   {
-   "step": "acción relativa api://rest-comanda/rchk_320e34a7fec849a6/imprimir",
+   "step": "acción relativa api://rest-comanda/rchk_93c8ac7df1fa4d19/imprimir",
    "ok": true,
    "extra": ""
   },
@@ -193,7 +193,7 @@
    "extra": ""
   },
   {
-   "step": "acción relativa api://rest-comanda/rchk_320e34a7fec849a6/agregar",
+   "step": "acción relativa api://rest-comanda/rchk_93c8ac7df1fa4d19/agregar",
    "ok": true,
    "extra": ""
   },
@@ -206,8 +206,8 @@
    "step": "T2 en expeditor",
    "ok": true,
    "extra": {
-    "id": "rchk_320e34a7fec849a6",
-    "check_id": "rchk_320e34a7fec849a6",
+    "id": "rchk_93c8ac7df1fa4d19",
+    "check_id": "rchk_93c8ac7df1fa4d19",
     "folio": "R-00001",
     "mesa": "Mesa 1",
     "meseros": "",
@@ -222,12 +222,12 @@
     "listo_para_servir": false,
     "estado": "En cocina",
     "minutos": 0,
-    "_id": "rchk_320e34a7fec849a6",
-    "_href": "/internal/cuenta?id=rchk_320e34a7fec849a6"
+    "_id": "rchk_93c8ac7df1fa4d19",
+    "_href": "/internal/cuenta?id=rchk_93c8ac7df1fa4d19"
    }
   },
   {
-   "step": "acción relativa api://rest-comanda/rchk_320e34a7fec849a6/marchar",
+   "step": "acción relativa api://rest-comanda/rchk_93c8ac7df1fa4d19/marchar",
    "ok": true,
    "extra": ""
   },
@@ -267,32 +267,32 @@
    "extra": ""
   },
   {
-   "step": "acción relativa api://rest-comanda/linea/rlin_449227d6dd2a48e9/avanzar",
+   "step": "acción relativa api://rest-comanda/linea/rlin_77f1c6cb7cda461f/avanzar",
    "ok": true,
    "extra": ""
   },
   {
-   "step": "acción relativa api://rest-comanda/linea/rlin_d05caee013aa4e85/avanzar",
+   "step": "acción relativa api://rest-comanda/linea/rlin_7e2dbac74b054790/avanzar",
    "ok": true,
    "extra": ""
   },
   {
-   "step": "acción relativa api://rest-comanda/linea/rlin_79f84d4840014580/avanzar",
+   "step": "acción relativa api://rest-comanda/linea/rlin_427395de96de42fd/avanzar",
    "ok": true,
    "extra": ""
   },
   {
-   "step": "acción relativa api://rest-comanda/linea/rlin_449227d6dd2a48e9/avanzar",
+   "step": "acción relativa api://rest-comanda/linea/rlin_77f1c6cb7cda461f/avanzar",
    "ok": true,
    "extra": ""
   },
   {
-   "step": "acción relativa api://rest-comanda/linea/rlin_d05caee013aa4e85/avanzar",
+   "step": "acción relativa api://rest-comanda/linea/rlin_7e2dbac74b054790/avanzar",
    "ok": true,
    "extra": ""
   },
   {
-   "step": "acción relativa api://rest-comanda/linea/rlin_79f84d4840014580/avanzar",
+   "step": "acción relativa api://rest-comanda/linea/rlin_427395de96de42fd/avanzar",
    "ok": true,
    "extra": ""
   },
@@ -322,7 +322,7 @@
    "extra": ""
   },
   {
-   "step": "acción relativa api://rest-comanda/rchk_320e34a7fec849a6/entregar-listos",
+   "step": "acción relativa api://rest-comanda/rchk_93c8ac7df1fa4d19/entregar-listos",
    "ok": true,
    "extra": ""
   },

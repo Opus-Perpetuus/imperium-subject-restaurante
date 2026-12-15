@@ -147,7 +147,7 @@ export async function snapshot(data: KirletDataClient, branch_id = ""): Promise<
   return {
     generado_en: now_iso(),
     ajustes: await effective_settings(data, branch_id),
-    menu: await touch_menu(branch_id),
+    menu: await touch_menu(branch_id, data),
     areas,
     mesas,
     estaciones,

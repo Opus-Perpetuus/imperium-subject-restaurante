@@ -78,7 +78,7 @@ const public_routes = define_routes({
         if (limited) return limited;
         branch = qr.b;
       }
-      return { data: { sucursal: branch, categorias: group_menu(await load_menu(branch)) } };
+      return { data: { sucursal: branch, categorias: group_menu(await load_menu(branch, ctx.data)) } };
     },
   },
   // Crear pedido (idempotente con `Idempotency-Key`).
@@ -162,7 +162,7 @@ export const MENU_PAGE = {
       } else {
         const table = qr.t ? await data.findOne("rest_table", { id: qr.t }) : null;
         subtitle = table ? `Mesa ${table.name}` : qr.k === "delivery" ? "Pedido a domicilio" : "Pedido para llevar";
-        const menu = await load_menu(qr.b);
+        const menu = await load_menu(qr.b, data);
         const fields: NoxUiNode[] = [{ component: "nox.input-hidden", props: { name: "t", value: token } } as NoxUiNode];
         for (const g of group_menu(menu)) {
           fields.push({ component: "nox.markdown-view", props: { content: `### ${g.categoria}` } } as NoxUiNode);

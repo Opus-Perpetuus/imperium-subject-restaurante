@@ -29,6 +29,13 @@ La app hace la acción de `cobro`. Escribe: sí (datos de prueba con purga autom
 La app hace la acción de `corte-caja`. Escribe: sí (datos de prueba con purga automática).
 La app hace la acción de `reportes`. Escribe: no.
 La app hace la acción de `factura-cliente`. Escribe: sí (datos de prueba con purga automática).
+La app hace la acción de `cfdi-un-clic`. Escribe: sí (datos de prueba con purga automática).
+La app hace la acción de `reparto-propinas`. Escribe: sí (datos de prueba con purga automática).
+La app hace la acción de `utilidad`. Escribe: no.
+La app hace la acción de `reservas`. Escribe: sí (datos de prueba con purga automática).
+La app hace la acción de `lealtad`. Escribe: sí (datos de prueba con purga automática).
+La app hace la acción de `menu-sucursal`. Escribe: sí (datos de prueba con purga automática).
+La app hace la acción de `consolidado`. Escribe: no.
 
 - `salud` deja un resultado observable: `GET /health` 200 con `status: "ok"`, `ready: true`, `service: "subject-restaurante"`.
 - `manifiesto` deja un resultado observable: `GET /manifest` 200 con `technicalId: "subject-restaurante"`, `public` (páginas y API anónimas) y `menu[0].id` del menú raíz.
@@ -50,6 +57,13 @@ La app hace la acción de `factura-cliente`. Escribe: sí (datos de prueba con p
 - `corte-caja` deja un resultado observable: `POST /rest-cobro/caja/abrir` (fondo o conteo por denominación), `/movimiento`, `GET /rest-cobro/caja/actual` (esperado = fondo + cobros en efectivo + entradas − salidas) y `POST /rest-cobro/caja/cerrar` con `diferencia_cents`; página «Cortes de caja».
 - `reportes` deja un resultado observable: `GET /rest-cobro/reportes?por=platillo|categoria|mesero|forma&periodo=dia|mes|anio` 200 con `filas` y `total`, en zona America/Mexico_City.
 - `factura-cliente` deja un resultado observable: `POST /rest-cobro/:id/cliente` valida RFC, régimen y CP; `POST /rest-cobro/:id/facturar` 201 de una cuenta pagada crea el `cfdi-document` en `subject-facturacion-electronica` (CFDI 4.0, sin propina) y deja `cliente.factura`; no duplica.
+- `cfdi-un-clic` deja un resultado observable: `POST /rest-cobro/:id/factura-un-clic` 201 (o `cobrar-y-facturar`) crea el CFDI 4.0 en Facturación reusando `facturar`; toma datos fiscales del cuerpo, de la cuenta o del cliente frecuente ligado (`guardar_en_cliente`); `ya_solicitada: true` si ya existía; `GET /rest-cobro/:id/factura` trae el estado y el UUID del PAC.
+- `reparto-propinas` deja un resultado observable: `GET /rest-cobro/propinas/reparto?regla=&pool_pct=&apoyo=&desde=&hasta=` 200 con `filas` (suma exacta del total); `POST /rest-cobro/propinas/repartir` 201 marca los cobros como repartidos; `GET /rest-cobro/propinas/historial`; ajustes `propinas_reparto_regla` y `propinas_pool_pct`.
+- `utilidad` deja un resultado observable: `GET /rest-cobro/reportes/utilidad?por=platillo|categoria|sucursal|total&periodo=dia|mes|anio` 200 con `filas` y `total` (`costo_cents` de las recetas, `utilidad_cents`, `margen_pct`, `gastos_caja_cents`); página «Utilidad».
+- `reservas` deja un resultado observable: con `reservas_activas`, `POST /rest-reservation/reservar` 201 (`estado` pendiente con mesa o `espera` con `posicion_espera`), `/confirmar`, `/sentar` (abre la cuenta), `/cancelar` y `/no-llego` promueven la lista de espera, `GET /rest-reservation/agenda?dia=`, `/disponibilidad`, `/espera`; página «Reservas».
+- `lealtad` deja un resultado observable: con `lealtad_activa`, `POST /rest-customer/registrar`, `POST /rest-customer/cuenta/:check_id`, pagar con forma `puntos`; `GET /rest-customer/:id/lealtad` (saldo, nivel Bronce/Plata/Oro, movimientos) y `/frecuentes`; página «Clientes frecuentes».
+- `menu-sucursal` deja un resultado observable: `POST /rest-branch`, `PUT /rest-branch/:id/precios` (precio o `disponible`), `GET /rest-branch/:id/menu` (central contra sucursal), `POST /rest-branch/:id/copiar-menu`; el menú táctil, el QR y la API pública usan el precio de la sucursal.
+- `consolidado` deja un resultado observable: `GET /rest-cobro/reportes/consolidado` 200 con `filas` por sucursal y `total` (ventas, costo, utilidad, propinas, cuenta promedio, formas de pago); página «Consolidado de sucursales».
 
 ### Archivos y contratos
 
@@ -61,6 +75,7 @@ La app hace la acción de `factura-cliente`. Escribe: sí (datos de prueba con p
 - `src/domain/recipes.ts` — recetas, costo/margen y descuento al cobrar (`src/recetas.spec.ts`); `set_stock_sink` conecta la salida a Almacén.
 - `src/domain/offline.ts` y `src/modules/offline.defs.ts` — copia local y sincronización idempotente (`src/offline.spec.ts`).
 - `src/domain/cobro.ts`, `caja.ts`, `reportes.ts`, `factura.ts` y `src/modules/cobro.defs.ts` — precuenta, cobro, caja, reportes y factura (`src/cobro.spec.ts`).
+- `src/domain/lealtad.ts`, `propinas.ts`, `utilidad.ts`, `reservas.ts`, `sucursales.ts`, `src/modules/fase23.defs.ts` y `src/tables.fase23.ts` — fases 2 y 3: CFDI en un clic (`factura.ts`), reparto de propinas, utilidad, reservas con lista de espera, lealtad y multi-sucursal (`src/fase23.spec.ts`).
 - `src/domain/` — estados, ajustes, cuentas, QR, llaves, menú, pedidos públicos, webhooks.
 - `src/modules/*.defs.ts` y `src/modules/<recurso>/<recurso>.routes.ts` — rutas.
 - `src/messaging/` — contrato `MessagingProvider` y adaptador falso.
@@ -89,6 +104,13 @@ La app hace la acción de `factura-cliente`. Escribe: sí (datos de prueba con p
 | `subject-restaurante.cobro` | `POST /rest-cobro/:id/pagar` | admin | dividir por comensal y cobrar efectivo + tarjeta | cuenta Pagada, ticket de venta con cambio y propina | sí | sin receta |
 | `subject-restaurante.corte-caja` | `/m/subject-restaurante/cortes-de-caja` | admin | abrir caja con fondo, cobrar, cerrar con conteo | diferencia = contado − esperado | sí | sin receta |
 | `subject-restaurante.reportes` | `GET /rest-cobro/reportes` | admin | pedir por platillo, categoría, mesero y forma | filas por día/mes/año con total | no | sin receta |
+| `subject-restaurante.cfdi-un-clic` | `POST /rest-cobro/:id/factura-un-clic` | admin | cobrar con «Cobrar y facturar» (`POST /rest-cobro/:id/cobrar-y-facturar`) o, ya pagada, un clic en Facturar; consultar `GET /rest-cobro/:id/factura` | CFDI 4.0 en Facturación con los datos del cliente, de la cuenta o del cliente frecuente; segunda llamada no duplica; si falla el PAC el cobro queda y se reintenta | sí | sin receta |
+| `subject-restaurante.reparto-propinas` | `GET /rest-cobro/propinas/reparto` | admin | elegir regla (directa, partes_iguales, por_ventas), fondo común y apoyo; confirmar con `POST /rest-cobro/propinas/repartir`; ver `/m/subject-restaurante/reparto-de-propinas` | cada persona con su monto, suma exacta, una propina no se reparte dos veces | sí | sin receta |
+| `subject-restaurante.utilidad` | `GET /rest-cobro/reportes/utilidad` | admin | pedir por platillo, categoría, sucursal o total; abrir `/m/subject-restaurante/utilidad` | ventas, costo de receta, utilidad y margen; platillos sin receta marcados; gastos de caja aparte | no | sin receta |
+| `subject-restaurante.reservas` | `POST /rest-reservation/reservar` | admin | reservar con hora, confirmar, sentar (abre la cuenta); sin mesa pasa a `GET /rest-reservation/espera`; cancelar promueve al primero; ver `/m/subject-restaurante/rest-reservation` | mesa asignada o lugar en la lista de espera con tiempo estimado; sentar abre la cuenta; no llegó libera la mesa | sí | sin receta |
+| `subject-restaurante.lealtad` | `POST /rest-customer/registrar` | admin | registrar cliente, ligarlo a la cuenta (`POST /rest-customer/cuenta/:check_id`), cobrar y pagar con puntos; ver `/m/subject-restaurante/rest-customer` | puntos ganados al pagar según nivel, canje como forma de pago `puntos`, saldo e historial; anular el pago devuelve los puntos | sí | sin receta |
+| `subject-restaurante.menu-sucursal` | `PUT /rest-branch/:id/precios` | admin | dar de alta sucursales, fijar precio o apagar un platillo, copiar el menú a otras sucursales y abrir `GET /rest-comanda/menu?branch_id=` | la sucursal ve su precio; las demás conservan el central | sí | sin receta |
+| `subject-restaurante.consolidado` | `GET /rest-cobro/reportes/consolidado` | admin | abrir `/m/subject-restaurante/consolidado` | una fila por sucursal con ventas, costo, utilidad, propinas y cuenta promedio, más el total de la cadena | no | sin receta |
 | `subject-restaurante.factura-cliente` | `POST /rest-cobro/:id/facturar` | admin | asignar cliente con RFC y facturar la cuenta pagada | documento CFDI 4.0 en Facturación; no duplica | sí | sin receta |
 
 Base QA y rol semilla para recetas que muten: sin definir; las pruebas automáticas (`bun test`) corren contra el cliente de datos en memoria.

@@ -32,7 +32,7 @@ export async function reporte(data: KirletDataClient, input: ReporteInput) {
   const branch = input.branch_id ?? "";
   const in_range = (stamp: string) => (!input.desde || stamp.slice(0, 10) >= input.desde) && (!input.hasta || stamp.slice(0, 10) <= input.hasta);
   const checks = (await data.findMany("rest_check", { where: { estado_cuenta: "pagada" }, limit: 100000 })).filter((c) => !branch || String(c.branch_id ?? "") === branch);
-  const cat_of = new Map((await load_menu(branch).catch(() => [])).map((m) => [m.id, m.category]));
+  const cat_of = new Map((await load_menu(branch, data).catch(() => [])).map((m) => [m.id, m.category]));
   const acc = new Map<string, Fila>();
   const add = (periodo_key: string, clave: string, nombre: string, cantidad: number, ventas: number, propinas: number) => {
     const k = `${periodo_key}|${clave}`;
