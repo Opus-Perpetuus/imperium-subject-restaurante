@@ -1,9 +1,10 @@
 {
   "feature": "restaurante",
-  "action": "Feature map por HTTP (app en :3299 con menú fijo): captura-cuenta, tiempos, kds, expeditor y todo-el-dia, clic en los anchors del mapa",
-  "result": "63 pasos, 0 fallas",
+  "action": "Feature map por HTTP (app en :3299 con menú fijo): captura-cuenta, tiempos, kds, expeditor, todo-el-dia (63/0) y, por el #499, hojas del lanzador, ajustes y pedido-qr en JSON (37/0) más Ajustes contra Postgres 17",
+  "result": "captura-kds 63 pasos 0 fallas; qa-499 37 pasos 0 fallas; Postgres: switch y número 200 (antes 500)",
   "artifacts": [
     "evidence/restaurante/README.md",
-    "evidence/restaurante/captura-kds.json"
+    "evidence/restaurante/captura-kds.json",
+    "evidence/restaurante/qa-499.json"
   ]
 }

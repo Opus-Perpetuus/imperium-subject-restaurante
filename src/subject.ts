@@ -34,6 +34,7 @@ import { import_module } from "./modules/rest-importar/rest-importar.routes.ts";
 import { whatsapp_module } from "./modules/rest-whatsapp/rest-whatsapp.routes.ts";
 import { aggregator_module } from "./modules/rest-agregador/rest-agregador.routes.ts";
 import { seed_demo } from "./seed.ts";
+import { con_hojas } from "./page-leaves.ts";
 import { retry_due_deliveries } from "./domain/webhooks.ts";
 
 export const SUBJECT = define_subject({
@@ -54,7 +55,8 @@ export const SUBJECT = define_subject({
   // Solo `restaurante.menu-publico` se publica (pedido por QR); el resto es del personal.
   public: true,
   menu_root: { id: "restaurante.root", label: "Restaurante", icon: "subject:restaurante", order: 0 },
-  modules: [
+  // Cada página del personal declara su hoja: sin ella el lanzador no tiene ruta y da 404.
+  modules: con_hojas([
     table_module,
     area_module,
     check_module,
@@ -90,7 +92,7 @@ export const SUBJECT = define_subject({
     whatsapp_module,
     aggregator_module,
     public_module,
-  ],
+  ]),
   seed: seed_demo,
   jobs: [
     {

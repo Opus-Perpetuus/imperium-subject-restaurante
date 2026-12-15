@@ -5,6 +5,7 @@ import {
   SETTINGS_SPEC,
   SettingError,
   apply_profile,
+  decode_setting_value,
   effective_settings,
   save_settings,
   type SettingSpec,
@@ -58,7 +59,9 @@ const settings_routes = define_routes({
   },
   "GET /rest-settings/list": async (ctx) => {
     const rows = await ctx.data.findMany("rest_settings", { limit: 1000 });
-    const visible = rows.filter((r) => !String(r.key).startsWith("_secret_"));
+    const visible = rows
+      .filter((r) => !String(r.key).startsWith("_secret_"))
+      .map((r) => ({ ...r, value: decode_setting_value(String(r.key), r.value) }));
     return { data: visible, total_elementos: visible.length };
   },
 });

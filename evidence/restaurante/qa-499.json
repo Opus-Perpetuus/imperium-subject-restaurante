@@ -1,0 +1,298 @@
+{
+ "base": "http://127.0.0.1:3299",
+ "pasos": 37,
+ "fallas": 0,
+ "log": [
+  {
+   "step": "registro: el /manifest vivo proyecta sin errores",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "registro: hojas > 0 (antes 0)",
+   "ok": true,
+   "extra": 34
+  },
+  {
+   "step": "/internal/cuenta: hoja kind page",
+   "ok": true,
+   "extra": {
+    "segment": "cuenta",
+    "pageId": "restaurante.cuenta",
+    "permission": "subject.restaurante.rest-comanda.read",
+    "kind": "page",
+    "listOnly": false,
+    "icon": "receipt"
+   }
+  },
+  {
+   "step": "/internal/cuenta: GET /pages/restaurante.cuenta 200",
+   "ok": true,
+   "extra": 200
+  },
+  {
+   "step": "/internal/cuenta: anchor restaurante-cuenta-abrir",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "/internal/cuenta: anchor restaurante-cuentas-lista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "/internal/cocina: hoja kind page",
+   "ok": true,
+   "extra": {
+    "segment": "cocina",
+    "pageId": "restaurante.kds",
+    "permission": "subject.restaurante.rest-comanda.read",
+    "kind": "page",
+    "listOnly": false,
+    "icon": "fire"
+   }
+  },
+  {
+   "step": "/internal/cocina: GET /pages/restaurante.kds 200",
+   "ok": true,
+   "extra": 200
+  },
+  {
+   "step": "/internal/cocina: anchor restaurante-kds-estacion",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "/internal/expeditor: hoja kind page",
+   "ok": true,
+   "extra": {
+    "segment": "expeditor",
+    "pageId": "restaurante.expeditor",
+    "permission": "subject.restaurante.rest-comanda.read",
+    "kind": "page",
+    "listOnly": false,
+    "icon": "bell"
+   }
+  },
+  {
+   "step": "/internal/expeditor: GET /pages/restaurante.expeditor 200",
+   "ok": true,
+   "extra": 200
+  },
+  {
+   "step": "/internal/expeditor: anchor restaurante-expeditor-lista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "/internal/expeditor: anchor restaurante-expeditor-tiempos",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "/internal/todo-el-dia: hoja kind page",
+   "ok": true,
+   "extra": {
+    "segment": "todo-el-dia",
+    "pageId": "restaurante.todo-el-dia",
+    "permission": "subject.restaurante.rest-comanda.read",
+    "kind": "page",
+    "listOnly": false,
+    "icon": "list-check"
+   }
+  },
+  {
+   "step": "/internal/todo-el-dia: GET /pages/restaurante.todo-el-dia 200",
+   "ok": true,
+   "extra": 200
+  },
+  {
+   "step": "/internal/todo-el-dia: anchor restaurante-todo-el-dia-lista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "/internal/todo-el-dia: anchor restaurante-todo-el-dia-estacion",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "/internal/rest-settings: hoja kind page",
+   "ok": true,
+   "extra": {
+    "segment": "rest-settings",
+    "pageId": "restaurante.rest-settings",
+    "permission": "subject.restaurante.rest-settings.read",
+    "kind": "page",
+    "listOnly": false,
+    "icon": "sliders"
+   }
+  },
+  {
+   "step": "/internal/rest-settings: GET /pages/restaurante.rest-settings 200",
+   "ok": true,
+   "extra": 200
+  },
+  {
+   "step": "/internal/rest-settings: anchor restaurante-ajustes",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "/internal/rest-settings: anchor restaurante-ajustes-guardar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "/internal/tomar-pedido: hoja kind page",
+   "ok": true,
+   "extra": {
+    "segment": "tomar-pedido",
+    "pageId": "restaurante.menu-tactil",
+    "permission": "subject.restaurante.rest-comanda.read",
+    "kind": "page",
+    "listOnly": false,
+    "icon": "hand-index"
+   }
+  },
+  {
+   "step": "/internal/tomar-pedido: GET /pages/restaurante.menu-tactil 200",
+   "ok": true,
+   "extra": 200
+  },
+  {
+   "step": "/internal/plano: hoja kind page",
+   "ok": true,
+   "extra": {
+    "segment": "plano",
+    "pageId": "restaurante.plano",
+    "permission": "subject.restaurante.rest-table.read",
+    "kind": "page",
+    "listOnly": false,
+    "icon": "grid-3x3"
+   }
+  },
+  {
+   "step": "/internal/plano: GET /pages/restaurante.plano 200",
+   "ok": true,
+   "extra": 200
+  },
+  {
+   "step": "menú: las 34 entradas tienen hoja",
+   "ok": true,
+   "extra": []
+  },
+  {
+   "step": "todas las hojas sirven su spec",
+   "ok": true,
+   "extra": 34
+  },
+  {
+   "step": "acción relativa api://rest-settings/values",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "Ajustes: Guardar el form completo (39+ campos, switch y números) → 200",
+   "ok": true,
+   "extra": "200 {\"data\":{\"modo_servicio\":\"mesas\",\"quien_toma_pedidos\":\"meseros\",\"mesas_activas\":true,\"meseros_activos\":true,\"varios_meseros_por_cuenta\":true,\"cocina_usa_sistema\":\"ambos\",\"impresion_manual\":true,\"propi"
+  },
+  {
+   "step": "Ajustes: switch suelto → 200",
+   "ok": true,
+   "extra": 200
+  },
+  {
+   "step": "Ajustes: número suelto → 200",
+   "ok": true,
+   "extra": 200
+  },
+  {
+   "step": "Ajustes: al recargar, el switch sale encendido y el número guardado",
+   "ok": true,
+   "extra": [
+    true,
+    32
+   ]
+  },
+  {
+   "step": "Menú QR: form restaurante-menu-form presente (QR encendido)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "Menú QR: el form trae t y qty_*",
+   "ok": true,
+   "extra": [
+    "t",
+    "qty_p_taco",
+    "qty_p_agua",
+    "qty_p_flan",
+    "nombre",
+    "telefono",
+    "notas"
+   ]
+  },
+  {
+   "step": "acción relativa api://public/pedidos",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "Menú QR: enviar en JSON → 201 pendiente (antes 401 qr_requerido)",
+   "ok": true,
+   "extra": "201 {\"data\":{\"folio\":\"PTF87YLG\",\"token_seguimiento\":\"ne22gqnkbrIW7_gRZhXGq6GO\",\"revision\":\"pendiente\",\"tipo\":\"mesa\",\"canal\":\"qr\",\"mesa_id\":\"rtab_1f84132919af4879\",\"total_cents\":17000,\"cuenta_folio\":\"R-000"
+  },
+  {
+   "step": "Menú QR: el pedido llega a la bandeja",
+   "ok": true,
+   "extra": 200
+  }
+ ],
+ "action": "#499: hojas del lanzador (project_registry_snapshot del núcleo sobre el /manifest vivo), Ajustes (form completo) y menú QR (form en JSON) contra la app en :3299",
+ "postgres_ajustes": {
+  "nota": "save_settings/effective_settings contra Postgres 17 con el SQL del plano de datos del núcleo (Bun.SQL unsafe $n)",
+  "antes_4422907": {
+   "texto": "200",
+   "switch": "ERR PostgresError: column \"value\" is of type jsonb but expression is of type boolean",
+   "numero": "ERR PostgresError: column \"value\" is of type jsonb but expression is of type integer",
+   "lista": "200",
+   "switch-otra-vez": "ERR PostgresError: column \"value\" is of type jsonb but expression is of type boolean",
+   "leido": {
+    "qr_mesa_activo": false,
+    "api_limite_por_minuto": 60,
+    "cocina_usa_sistema": "ambos",
+    "propinas_sugeridas": [
+     10,
+     12
+    ]
+   },
+   "filas": [
+    "cocina_usa_sistema=\"ambos\" (string)",
+    "propinas_sugeridas=[10, 12] (array)"
+   ]
+  },
+  "despues": {
+   "texto": "200",
+   "switch": "200",
+   "numero": "200",
+   "lista": "200",
+   "switch-otra-vez": "200",
+   "leido": {
+    "qr_mesa_activo": false,
+    "api_limite_por_minuto": 100,
+    "cocina_usa_sistema": "ambos",
+    "propinas_sugeridas": [
+     10,
+     12
+    ]
+   },
+   "filas": [
+    "api_limite_por_minuto=\"100\" (string)",
+    "cocina_usa_sistema=\"ambos\" (string)",
+    "propinas_sugeridas=[10, 12] (array)",
+    "qr_mesa_activo=\"false\" (string)"
+   ]
+  }
+ }
+}

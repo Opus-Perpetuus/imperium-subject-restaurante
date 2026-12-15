@@ -10,6 +10,8 @@ idempotencia y webhooks firmados, contrato `MessagingProvider` (WhatsApp) con bo
 ## Sub-features
 
 La app hace la acción de `salud`. Escribe: no.
+La app hace la acción de `hojas-lanzador`. Escribe: no.
+La app hace la acción de `ajustes`. Escribe: sí (datos de prueba con purga automática).
 La app hace la acción de `manifiesto`. Escribe: no.
 La app hace la acción de `plano`. Escribe: no.
 La app hace la acción de `abrir-cuenta`. Escribe: sí (datos de prueba con purga automática).
@@ -46,7 +48,9 @@ La app hace la acción de `agregadores`. Escribe: sí (datos de prueba con purga
 - `manifiesto` deja un resultado observable: `GET /manifest` 200 con `technicalId: "subject-restaurante"`, `public` (páginas y API anónimas) y `menu[0].id` del menú raíz.
 - `plano` deja un resultado observable: `GET /rest-table/board` 200 con `data` y `total`; cada mesa trae `estado_cuenta`, `estado_servicio`, `minutos_en_estado` y `meseros`.
 - `abrir-cuenta` deja un resultado observable: `POST /rest-check/open` 201 y la mesa pasa a `ocupada` en el plano.
-- `pedido-qr` deja un resultado observable: `POST /public/pedidos` 201 con `revision: "pendiente"` y el pedido en la bandeja `/rest-public-order`.
+- `pedido-qr` deja un resultado observable: `POST /public/pedidos` 201 con `revision: "pendiente"` y el pedido en la bandeja `/rest-public-order`; el form del menú público (`restaurante-menu-form`: `t` oculto, `qty_<producto>`, `nombre`, `telefono`, `notas`) se acepta igual en JSON (como lo manda el front) que en form-urlencoded.
+- `hojas-lanzador` deja un resultado observable: `GET /manifest` trae `leaf: { kind: "page" }` en cada página del personal (todas menos `restaurante.menu-publico`); el registro del núcleo (`project_registry_snapshot`) proyecta una hoja por página y `/internal/<path>` abre su pantalla (sin hoja daba 404).
+- `ajustes` deja un resultado observable: página «Modos de operación» (`/internal/rest-settings`), form `restaurante-ajustes` → `PUT api://rest-settings/values` 200 con switches, números, textos y listas; al recargar, los campos muestran lo guardado (`GET /rest-settings/effective`). En Postgres los switches y números se guardan como texto JSON («true», «100») y se leen con su tipo.
 - `menu-tactil` deja un resultado observable: `GET /rest-comanda/menu` 200 con categorías (`nombre`, `color`, `imagen`, `platillos`); la página «Tomar pedido» las pinta por categoría.
 - `imprimir-comanda` deja un resultado observable: `POST /rest-comanda/:id/imprimir` 200 con `lineas[].marca` NUEVO, CAMBIO o CANCELADO desde la última impresión de esa estación y un renglón en `/rest-print-log`; confirmar (`POST /rest-check/:id/confirm`) nunca imprime.
 - `kds` deja un resultado observable: `GET /rest-comanda/kds?station_id=` 200 con las líneas confirmadas y ya marchadas (`estado_linea`, `aviso` CAMBIO/CANCELADO, `minutos` desde la marcha, `curso`); vacío si `cocina_usa_sistema` es `papel`. La página «Cocina y barra» pinta un ticket por cuenta con un botón por línea: `POST /rest-comanda/linea/:id/avanzar` (pendiente → en preparación → listo → entregado, con `preparacion_en`/`listo_en`/`entregado_en`); una cancelada sale con «Enterado» (`POST /rest-comanda/kds/:id/descartar`).
@@ -100,10 +104,12 @@ La app hace la acción de `agregadores`. Escribe: sí (datos de prueba con purga
 | --- | --- | --- | --- | --- | --- | --- |
 | `subject-restaurante.salud` | `GET /health` | ninguno | GET a `http://127.0.0.1:3222/health` | HTTP 200, `service: "subject-restaurante"`, `ready: true` | no | sin receta |
 | `subject-restaurante.manifiesto` | `GET /manifest` | ninguno | GET a `http://127.0.0.1:3222/manifest` | HTTP 200, `technicalId: "subject-restaurante"` | no | sin receta |
-| `subject-restaurante.plano` | `/m/subject-restaurante/plano` | admin | abrir el menú Restaurante → Plano | lista con paginador, columnas de estado de cuenta y de servicio | no | sin receta |
-| `subject-restaurante.abrir-cuenta` | `/m/subject-restaurante/plano` | admin | clic en una mesa libre → Abrir cuenta | la mesa pasa a Ocupada | sí | sin receta |
-| `subject-restaurante.pedido-qr` | `/api/p/m/subject-restaurante/public/menu` | ninguno | abrir el menú con un QR vigente y enviar cantidades | pedido pendiente en la bandeja | sí | sin receta |
-| `subject-restaurante.menu-tactil` | `/m/subject-restaurante/tomar-pedido` | admin | menú Restaurante → Tomar pedido | categorías con color y sus platillos (`anchor` `restaurante-menu-categoria`, `restaurante-menu-platillo`) | no | sin receta |
+| `subject-restaurante.plano` | `/internal/plano` | admin | abrir el menú Restaurante → Plano | lista con paginador, columnas de estado de cuenta y de servicio | no | sin receta |
+| `subject-restaurante.abrir-cuenta` | `/internal/plano` | admin | clic en una mesa libre → Abrir cuenta | la mesa pasa a Ocupada | sí | sin receta |
+| `subject-restaurante.pedido-qr` | `/api/p/m/subject-restaurante/public/menu` | ninguno | abrir el menú con un QR vigente (`restaurante.menu-publico?t=`), poner cantidades en `restaurante-menu-form` y enviar (JSON) | pedido pendiente en la bandeja | sí | sin receta |
+| `subject-restaurante.hojas-lanzador` | `GET /manifest` → `/internal/cuenta`, `/internal/cocina`, `/internal/expeditor`, `/internal/todo-el-dia`, `/internal/rest-settings` | admin | menú Restaurante → cada entrada | cada ruta abre su pantalla (no 404); 34 hojas `kind: page` en el registro | no | sin receta |
+| `subject-restaurante.ajustes` | `/internal/rest-settings` | admin | menú Restaurante → Modos de operación → cambiar un switch (`field-qr_mesa_activo`) y un número (`field-api_limite_por_minuto`) → «Guardar» (`restaurante-ajustes-guardar`, form `restaurante-ajustes`) | 200; al recargar, el switch sale encendido y el número guardado | sí | sin receta |
+| `subject-restaurante.menu-tactil` | `/internal/tomar-pedido` | admin | menú Restaurante → Tomar pedido | categorías con color y sus platillos (`anchor` `restaurante-menu-categoria`, `restaurante-menu-platillo`) | no | sin receta |
 | `subject-restaurante.imprimir-comanda` | `POST /rest-comanda/:id/imprimir` | admin | confirmar la cuenta, imprimir la estación, agregar/cambiar/cancelar, imprimir otra vez | primera impresión NUEVO; la siguiente CAMBIO/CANCELADO/NUEVO; bitácora por comanda y por línea (`GET /rest-comanda/linea/:id/bitacora`) | sí | sin receta |
 | `subject-restaurante.kds` | `/internal/cocina` (`?station_id=`) | admin | menú Restaurante → Cocina y barra → filtro de estación (`restaurante-kds-estacion`) → clic «Empezar»/«Listo» de una línea (`restaurante-kds-avanzar`) | ticket por cuenta (`restaurante-kds-ticket`, `restaurante-kds-linea`); la línea pasa a En preparación y luego desaparece al quedar Lista; cancelada → «Enterado» (`restaurante-kds-descartar`); view-list `restaurante-kds-lista` | sí | sin receta |
 | `subject-restaurante.captura-cuenta` | `/internal/cuenta?id=:id` | admin | menú Restaurante → Cuentas abiertas → «Abrir cuenta» (`restaurante-cuenta-abrir`) o fila de `restaurante-cuentas-lista` → clic en platillos (`restaurante-cuenta-platillo`) → `+`/`−` (`restaurante-cuenta-linea-mas`/`-menos`) → notas/modificadores (`restaurante-cuenta-linea-editar`) → «Confirmar» (`restaurante-cuenta-confirmar`) → «Imprimir <estación>» (`restaurante-cuenta-imprimir`) | borrador por línea (`restaurante-cuenta-borrador-linea`); tras confirmar, comanda (`restaurante-cuenta-comanda-linea`) sin renglón en `/rest-print-log`; imprimir marca NUEVO y el botón pasa a «Reimprimir»; bitácora `restaurante-cuenta-bitacora` | sí | sin receta |
@@ -115,15 +121,15 @@ La app hace la acción de `agregadores`. Escribe: sí (datos de prueba con purga
 | `subject-restaurante.sincronizar-offline` | `POST /rest-offline/sync` | admin | con `offline` activo, mandar un lote con referencias locales y reenviarlo | aplicadas la primera vez; duplicadas la segunda; errores quedan en `/rest-offline/pendientes` | sí | sin receta |
 | `subject-restaurante.precuenta` | `POST /rest-cobro/:id/precuenta` | admin | confirmar la cuenta y pedir la precuenta | cuenta en Por cobrar, documento sin comprobante, propinas sugeridas | sí | sin receta |
 | `subject-restaurante.cobro` | `POST /rest-cobro/:id/pagar` | admin | dividir por comensal y cobrar efectivo + tarjeta | cuenta Pagada, ticket de venta con cambio y propina | sí | sin receta |
-| `subject-restaurante.corte-caja` | `/m/subject-restaurante/cortes-de-caja` | admin | abrir caja con fondo, cobrar, cerrar con conteo | diferencia = contado − esperado | sí | sin receta |
+| `subject-restaurante.corte-caja` | `/internal/cortes-de-caja` | admin | abrir caja con fondo, cobrar, cerrar con conteo | diferencia = contado − esperado | sí | sin receta |
 | `subject-restaurante.reportes` | `GET /rest-cobro/reportes` | admin | pedir por platillo, categoría, mesero y forma | filas por día/mes/año con total | no | sin receta |
 | `subject-restaurante.cfdi-un-clic` | `POST /rest-cobro/:id/factura-un-clic` | admin | cobrar con «Cobrar y facturar» (`POST /rest-cobro/:id/cobrar-y-facturar`) o, ya pagada, un clic en Facturar; consultar `GET /rest-cobro/:id/factura` | CFDI 4.0 en Facturación con los datos del cliente, de la cuenta o del cliente frecuente; segunda llamada no duplica; si falla el PAC el cobro queda y se reintenta | sí | sin receta |
-| `subject-restaurante.reparto-propinas` | `GET /rest-cobro/propinas/reparto` | admin | elegir regla (directa, partes_iguales, por_ventas), fondo común y apoyo; confirmar con `POST /rest-cobro/propinas/repartir`; ver `/m/subject-restaurante/reparto-de-propinas` | cada persona con su monto, suma exacta, una propina no se reparte dos veces | sí | sin receta |
-| `subject-restaurante.utilidad` | `GET /rest-cobro/reportes/utilidad` | admin | pedir por platillo, categoría, sucursal o total; abrir `/m/subject-restaurante/utilidad` | ventas, costo de receta, utilidad y margen; platillos sin receta marcados; gastos de caja aparte | no | sin receta |
-| `subject-restaurante.reservas` | `POST /rest-reservation/reservar` | admin | reservar con hora, confirmar, sentar (abre la cuenta); sin mesa pasa a `GET /rest-reservation/espera`; cancelar promueve al primero; ver `/m/subject-restaurante/rest-reservation` | mesa asignada o lugar en la lista de espera con tiempo estimado; sentar abre la cuenta; no llegó libera la mesa | sí | sin receta |
-| `subject-restaurante.lealtad` | `POST /rest-customer/registrar` | admin | registrar cliente, ligarlo a la cuenta (`POST /rest-customer/cuenta/:check_id`), cobrar y pagar con puntos; ver `/m/subject-restaurante/rest-customer` | puntos ganados al pagar según nivel, canje como forma de pago `puntos`, saldo e historial; anular el pago devuelve los puntos | sí | sin receta |
+| `subject-restaurante.reparto-propinas` | `GET /rest-cobro/propinas/reparto` | admin | elegir regla (directa, partes_iguales, por_ventas), fondo común y apoyo; confirmar con `POST /rest-cobro/propinas/repartir`; ver `/internal/reparto-de-propinas` | cada persona con su monto, suma exacta, una propina no se reparte dos veces | sí | sin receta |
+| `subject-restaurante.utilidad` | `GET /rest-cobro/reportes/utilidad` | admin | pedir por platillo, categoría, sucursal o total; abrir `/internal/utilidad` | ventas, costo de receta, utilidad y margen; platillos sin receta marcados; gastos de caja aparte | no | sin receta |
+| `subject-restaurante.reservas` | `POST /rest-reservation/reservar` | admin | reservar con hora, confirmar, sentar (abre la cuenta); sin mesa pasa a `GET /rest-reservation/espera`; cancelar promueve al primero; ver `/internal/rest-reservation` | mesa asignada o lugar en la lista de espera con tiempo estimado; sentar abre la cuenta; no llegó libera la mesa | sí | sin receta |
+| `subject-restaurante.lealtad` | `POST /rest-customer/registrar` | admin | registrar cliente, ligarlo a la cuenta (`POST /rest-customer/cuenta/:check_id`), cobrar y pagar con puntos; ver `/internal/rest-customer` | puntos ganados al pagar según nivel, canje como forma de pago `puntos`, saldo e historial; anular el pago devuelve los puntos | sí | sin receta |
 | `subject-restaurante.menu-sucursal` | `PUT /rest-branch/:id/precios` | admin | dar de alta sucursales, fijar precio o apagar un platillo, copiar el menú a otras sucursales y abrir `GET /rest-comanda/menu?branch_id=` | la sucursal ve su precio; las demás conservan el central | sí | sin receta |
-| `subject-restaurante.consolidado` | `GET /rest-cobro/reportes/consolidado` | admin | abrir `/m/subject-restaurante/consolidado` | una fila por sucursal con ventas, costo, utilidad, propinas y cuenta promedio, más el total de la cadena | no | sin receta |
+| `subject-restaurante.consolidado` | `GET /rest-cobro/reportes/consolidado` | admin | abrir `/internal/consolidado` | una fila por sucursal con ventas, costo, utilidad, propinas y cuenta promedio, más el total de la cadena | no | sin receta |
 | `subject-restaurante.factura-cliente` | `POST /rest-cobro/:id/facturar` | admin | asignar cliente con RFC y facturar la cuenta pagada | documento CFDI 4.0 en Facturación; no duplica | sí | sin receta |
 | `subject-restaurante.mermas` | `POST /rest-merma` | ninguno | registrar una merma de insumo y otra de platillo con receta | folio MER, costo, salida a Almacén; resumen por motivo | sí | sin receta |
 | `subject-restaurante.inventario-teorico` | `POST /rest-inventario/conteos/:id/cerrar` | ninguno | dar entrada, vender con receta, mermar, contar y cerrar | diferencia físico − teórico y valor en pesos | sí | sin receta |
@@ -131,11 +137,11 @@ La app hace la acción de `agregadores`. Escribe: sí (datos de prueba con purga
 | `subject-restaurante.bot-whatsapp` | `POST /public/whatsapp/webhook` | ninguno | activar el bot, mandar mensajes firmados hasta confirmar | pedido público de canal whatsapp en la bandeja | sí | sin receta |
 | `subject-restaurante.agregadores` | `POST /public/agregadores/rappi/webhook` | ninguno | crear la cuenta, mandar un pedido firmado de Rappi | pedido de canal rappi aceptado; estado de credenciales | sí | sin receta |
 
-Base QA y rol semilla para recetas que muten: sin definir; las pruebas automáticas (`bun test`) corren contra el cliente de datos en memoria.
+Base QA y rol semilla para recetas que muten: sin definir; las pruebas automáticas (`bun test`) corren contra el cliente de datos en memoria con la regla jsonb de Postgres (`PgJsonbStrictDataClient` en `src/test-kit.ts`).
 
 ## How to get to it (user POV)
 
-- Menú `Restaurante` (`subject:restaurante`); primera entrada `Plano`.
+- Menú `Restaurante` (`subject:restaurante`): Plano, Cuentas abiertas, Tomar pedido, Cocina y barra, Expeditor, Todo el día, … y Modos de operación. Cada entrada abre `/internal/<path>` gracias a su hoja (`pages[].leaf`).
 - Cliente final: escanea el QR de su mesa y abre el menú público.
 
 ## Driving it with arnes
@@ -155,3 +161,5 @@ Preconditions:
 - Confirmar una cuenta nunca imprime; imprimir es manual.
 - Las páginas internas se abren por su segmento (`/internal/<path>`) y el detalle va en `?id=`: el lanzador no pasa tramos extra de la ruta a la app.
 - Un tiempo 2+ sin marchar no sale en «Cocina y barra»: búscalo en Expeditor o en «Todo el día» (columna «En espera»).
+- Una página sin `leaf` no tiene ruta en el lanzador (404) aunque su spec responda en `GET /pages/<id>`: probar las rutas por el registro, no solo contra la app suelta.
+- Columnas `json` (jsonb): el plano de datos del núcleo (Bun.SQL) rechaza booleanos y números sueltos; guardarlos codificados (ver `encode_setting_value`).

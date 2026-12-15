@@ -42,12 +42,23 @@ async function body_of(ctx: KirletCtx): Promise<PublicOrderBody> {
     const form = await ctx.req.formData();
     return body_from_form(Object.fromEntries([...form.entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""])));
   }
+  let parsed: PublicOrderBody;
   try {
-    const parsed = await ctx.body<PublicOrderBody>();
-    return parsed;
+    parsed = await ctx.body<PublicOrderBody>();
   } catch {
     throw rule_error("cuerpo_invalido", "El cuerpo no es JSON válido", 400);
   }
+  // El form del menú QR (`restaurante-menu-form`) manda `t` y `qty_<producto>`, y el
+  // front lo envía como JSON, no form-urlencoded: sin esto respondía 401 qr_requerido (#499).
+  return is_menu_form_json(parsed) ? body_from_form(parsed as Record<string, unknown>) : parsed;
+}
+
+/** Cuerpo JSON con la forma del form HTML (`t`, `qty_*`) y no la de la API (`qr_token`, `items`). */
+function is_menu_form_json(body: unknown): boolean {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return false;
+  const b = body as Record<string, unknown>;
+  if (b.qr_token !== undefined || b.items !== undefined) return false;
+  return b.t !== undefined || Object.keys(b).some((k) => k.startsWith("qty_"));
 }
 
 function group_menu(items: Awaited<ReturnType<typeof load_menu>>) {

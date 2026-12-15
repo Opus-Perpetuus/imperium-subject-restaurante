@@ -134,6 +134,30 @@ export const PROFILES: Record<string, { label: string; values: Partial<Record<Se
 
 const TABLE = "rest_settings";
 
+/**
+ * `rest_settings.value` es jsonb. El núcleo escribe con Bun.SQL, que codifica
+ * textos, listas y objetos pero manda booleanos y números con su tipo, y
+ * Postgres los rechaza («jsonb but expression is of type boolean»): Ajustes daba
+ * 500 al guardar un switch o un número (#499). Esos dos tipos se guardan como su
+ * texto JSON («true», «100») y se vuelven a su tipo al leer.
+ */
+export function encode_setting_value(key: string, value: unknown): unknown {
+  const spec = (SETTINGS_SPEC as Record<string, SettingSpec>)[key];
+  if (spec && (spec.kind === "bool" || spec.kind === "int") && (typeof value === "boolean" || typeof value === "number")) {
+    return JSON.stringify(value);
+  }
+  return value;
+}
+
+/** Inverso de `encode_setting_value`; también acepta el valor crudo (memoria o filas viejas). */
+export function decode_setting_value(key: string, raw: unknown): unknown {
+  const spec = (SETTINGS_SPEC as Record<string, SettingSpec>)[key];
+  if (!spec || typeof raw !== "string") return raw;
+  if (spec.kind === "bool" && (raw === "true" || raw === "false")) return raw === "true";
+  if (spec.kind === "int" && /^-?\d+$/.test(raw.trim())) return Number(raw);
+  return raw;
+}
+
 /** Ajustes efectivos: fábrica < negocio (`branch_id` vacío) < sucursal. */
 export async function effective_settings(data: KirletDataClient, branch_id = ""): Promise<Settings> {
   const out = defaults() as Record<string, unknown>;
@@ -142,7 +166,7 @@ export async function effective_settings(data: KirletDataClient, branch_id = "")
   for (const row of ordered) {
     const key = String(row.key);
     if (!(key in SETTINGS_SPEC)) continue;
-    out[key] = row.value;
+    out[key] = decode_setting_value(key, row.value);
   }
   return out as Settings;
 }
@@ -157,7 +181,8 @@ export async function save_settings(
   const clean: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(values)) clean[k] = validate_setting(k, v);
   const ts = now_iso();
-  for (const [key, value] of Object.entries(clean)) {
+  for (const [key, clean_value] of Object.entries(clean)) {
+    const value = encode_setting_value(key, clean_value);
     const existing = await data.findOne(TABLE, { branch_id, key });
     if (existing) {
       await data.update(TABLE, { id: String(existing.id) }, { value, updated_at: ts, updated_by: actor });

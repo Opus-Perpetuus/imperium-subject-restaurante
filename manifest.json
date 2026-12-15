@@ -581,172 +581,315 @@
     {
       "id": "restaurante.plano",
       "path": "plano",
-      "permission": "subject.restaurante.rest-table.read"
+      "permission": "subject.restaurante.rest-table.read",
+      "leaf": {
+        "kind": "page",
+        "icon": "grid-3x3",
+        "permission": "subject.restaurante.rest-table.read"
+      }
     },
     {
       "id": "restaurante.rest-table",
       "path": "rest-table",
-      "permission": "subject.restaurante.rest-table.read"
+      "permission": "subject.restaurante.rest-table.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-table.read"
+      }
     },
     {
       "id": "restaurante.rest-area",
       "path": "rest-area",
-      "permission": "subject.restaurante.rest-area.read"
+      "permission": "subject.restaurante.rest-area.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-area.read"
+      }
     },
     {
       "id": "restaurante.rest-check",
       "path": "rest-check",
-      "permission": "subject.restaurante.rest-check.read"
+      "permission": "subject.restaurante.rest-check.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-check.read"
+      }
     },
     {
       "id": "restaurante.rest-public-order",
       "path": "rest-public-order",
-      "permission": "subject.restaurante.rest-public-order.read"
+      "permission": "subject.restaurante.rest-public-order.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-public-order.read"
+      }
     },
     {
       "id": "restaurante.menu-tactil",
       "path": "tomar-pedido",
-      "permission": "subject.restaurante.rest-comanda.read"
+      "permission": "subject.restaurante.rest-comanda.read",
+      "leaf": {
+        "kind": "page",
+        "icon": "hand-index",
+        "permission": "subject.restaurante.rest-comanda.read"
+      }
     },
     {
       "id": "restaurante.kds",
       "path": "cocina",
-      "permission": "subject.restaurante.rest-comanda.read"
+      "permission": "subject.restaurante.rest-comanda.read",
+      "leaf": {
+        "kind": "page",
+        "icon": "fire",
+        "permission": "subject.restaurante.rest-comanda.read"
+      }
     },
     {
       "id": "restaurante.cuenta",
       "path": "cuenta",
-      "permission": "subject.restaurante.rest-comanda.read"
+      "permission": "subject.restaurante.rest-comanda.read",
+      "leaf": {
+        "kind": "page",
+        "icon": "receipt",
+        "permission": "subject.restaurante.rest-comanda.read"
+      }
     },
     {
       "id": "restaurante.expeditor",
       "path": "expeditor",
-      "permission": "subject.restaurante.rest-comanda.read"
+      "permission": "subject.restaurante.rest-comanda.read",
+      "leaf": {
+        "kind": "page",
+        "icon": "bell",
+        "permission": "subject.restaurante.rest-comanda.read"
+      }
     },
     {
       "id": "restaurante.todo-el-dia",
       "path": "todo-el-dia",
-      "permission": "subject.restaurante.rest-comanda.read"
+      "permission": "subject.restaurante.rest-comanda.read",
+      "leaf": {
+        "kind": "page",
+        "icon": "list-check",
+        "permission": "subject.restaurante.rest-comanda.read"
+      }
     },
     {
       "id": "restaurante.rest-modifier-group",
       "path": "rest-modifier-group",
-      "permission": "subject.restaurante.rest-modifier-group.read"
+      "permission": "subject.restaurante.rest-modifier-group.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-modifier-group.read"
+      }
     },
     {
       "id": "restaurante.rest-modifier",
       "path": "rest-modifier",
-      "permission": "subject.restaurante.rest-modifier.read"
+      "permission": "subject.restaurante.rest-modifier.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-modifier.read"
+      }
     },
     {
       "id": "restaurante.rest-station",
       "path": "rest-station",
-      "permission": "subject.restaurante.rest-station.read"
+      "permission": "subject.restaurante.rest-station.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-station.read"
+      }
     },
     {
       "id": "restaurante.rest-category-station",
       "path": "rest-category-station",
-      "permission": "subject.restaurante.rest-category-station.read"
+      "permission": "subject.restaurante.rest-category-station.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-category-station.read"
+      }
     },
     {
       "id": "restaurante.rest-recipe",
       "path": "rest-recipe",
-      "permission": "subject.restaurante.rest-recipe.read"
+      "permission": "subject.restaurante.rest-recipe.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-recipe.read"
+      }
     },
     {
       "id": "restaurante.rest-recipe-line",
       "path": "rest-recipe-line",
-      "permission": "subject.restaurante.rest-recipe-line.read"
+      "permission": "subject.restaurante.rest-recipe-line.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-recipe-line.read"
+      }
     },
     {
       "id": "restaurante.rest-payment",
       "path": "rest-payment",
-      "permission": "subject.restaurante.rest-payment.read"
+      "permission": "subject.restaurante.rest-payment.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-payment.read"
+      }
     },
     {
       "id": "restaurante.cortes-caja",
       "path": "cortes-de-caja",
-      "permission": "subject.restaurante.rest-cobro.read"
+      "permission": "subject.restaurante.rest-cobro.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-cobro.read"
+      }
     },
     {
       "id": "restaurante.utilidad",
       "path": "utilidad",
-      "permission": "subject.restaurante.rest-cobro.read"
+      "permission": "subject.restaurante.rest-cobro.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-cobro.read"
+      }
     },
     {
       "id": "restaurante.consolidado",
       "path": "consolidado",
-      "permission": "subject.restaurante.rest-cobro.read"
+      "permission": "subject.restaurante.rest-cobro.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-cobro.read"
+      }
     },
     {
       "id": "restaurante.reparto-propinas",
       "path": "reparto-de-propinas",
-      "permission": "subject.restaurante.rest-cobro.read"
+      "permission": "subject.restaurante.rest-cobro.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-cobro.read"
+      }
     },
     {
       "id": "restaurante.rest-price-list",
       "path": "rest-price-list",
-      "permission": "subject.restaurante.rest-price-list.read"
+      "permission": "subject.restaurante.rest-price-list.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-price-list.read"
+      }
     },
     {
       "id": "restaurante.rest-price-list-item",
       "path": "rest-price-list-item",
-      "permission": "subject.restaurante.rest-price-list-item.read"
+      "permission": "subject.restaurante.rest-price-list-item.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-price-list-item.read"
+      }
     },
     {
       "id": "restaurante.rest-customer",
       "path": "rest-customer",
-      "permission": "subject.restaurante.rest-customer.read"
+      "permission": "subject.restaurante.rest-customer.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-customer.read"
+      }
     },
     {
       "id": "restaurante.rest-reservation",
       "path": "rest-reservation",
-      "permission": "subject.restaurante.rest-reservation.read"
+      "permission": "subject.restaurante.rest-reservation.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-reservation.read"
+      }
     },
     {
       "id": "restaurante.rest-branch",
       "path": "rest-branch",
-      "permission": "subject.restaurante.rest-branch.read"
+      "permission": "subject.restaurante.rest-branch.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-branch.read"
+      }
     },
     {
       "id": "restaurante.rest-branch-menu",
       "path": "rest-branch-menu",
-      "permission": "subject.restaurante.rest-branch-menu.read"
+      "permission": "subject.restaurante.rest-branch-menu.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-branch-menu.read"
+      }
     },
     {
       "id": "restaurante.rest-print-log",
       "path": "rest-print-log",
-      "permission": "subject.restaurante.rest-print-log.read"
+      "permission": "subject.restaurante.rest-print-log.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-print-log.read"
+      }
     },
     {
       "id": "restaurante.rest-audit-log",
       "path": "rest-audit-log",
-      "permission": "subject.restaurante.rest-audit-log.read"
+      "permission": "subject.restaurante.rest-audit-log.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-audit-log.read"
+      }
     },
     {
       "id": "restaurante.rest-settings",
       "path": "rest-settings",
-      "permission": "subject.restaurante.rest-settings.read"
+      "permission": "subject.restaurante.rest-settings.read",
+      "leaf": {
+        "kind": "page",
+        "icon": "sliders",
+        "permission": "subject.restaurante.rest-settings.read"
+      }
     },
     {
       "id": "restaurante.rest-status-def",
       "path": "rest-status-def",
-      "permission": "subject.restaurante.rest-status-def.read"
+      "permission": "subject.restaurante.rest-status-def.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-status-def.read"
+      }
     },
     {
       "id": "restaurante.rest-qr-token",
       "path": "rest-qr-token",
-      "permission": "subject.restaurante.rest-qr-token.read"
+      "permission": "subject.restaurante.rest-qr-token.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-qr-token.read"
+      }
     },
     {
       "id": "restaurante.rest-api-key",
       "path": "rest-api-key",
-      "permission": "subject.restaurante.rest-api-key.read"
+      "permission": "subject.restaurante.rest-api-key.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-api-key.read"
+      }
     },
     {
       "id": "restaurante.rest-webhook",
       "path": "rest-webhook",
-      "permission": "subject.restaurante.rest-webhook.read"
+      "permission": "subject.restaurante.rest-webhook.read",
+      "leaf": {
+        "kind": "page",
+        "permission": "subject.restaurante.rest-webhook.read"
+      }
     },
     {
       "id": "restaurante.menu-publico",
@@ -851,5 +994,7 @@
   "requires": {
     "core": "13.83.0",
     "front": "13.83.0"
-  }
+  },
+  "manifestVersion": 1,
+  "$schema": "https://schemas.opus-perpetuus.dev/imperium/kirlet-manifest/1.0.json"
 }
