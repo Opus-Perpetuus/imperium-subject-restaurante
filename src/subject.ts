@@ -33,7 +33,7 @@ export const SUBJECT = define_subject({
   // 1: modelo completo (§8) + pedidos públicos, QR, llaves y webhooks (§15).
   schema_version: 1,
   // Los platillos son los productos de Almacén; el cobro y el corte reutilizan RH y Configuración.
-  dependsOn: ["subject-almacen", "subject-rh", "subject-configuracion"],
+  dependsOn: ["subject-almacen", "subject-rh"],
   // Solo `restaurante.menu-publico` se publica (pedido por QR); el resto es del personal.
   public: true,
   menu_root: { id: "restaurante.root", label: "Restaurante", icon: "subject:restaurante", order: 0 },

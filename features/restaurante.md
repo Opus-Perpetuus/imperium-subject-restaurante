@@ -23,7 +23,7 @@ La app hace la acción de `pedido-qr`. Escribe: sí (datos de prueba con purga a
 
 ### Archivos y contratos
 
-- `src/subject.ts` — `define_subject` de `SUBJECT-restaurante`; `public` (páginas y API anónimas); depende de almacén, rh y configuración.
+- `src/subject.ts` — `define_subject` de `SUBJECT-restaurante`; `public` (páginas y API anónimas); depende de almacén, rh.
 - `src/tables.ts` — todas las tablas `rest_*` (Postgres lo aplica el núcleo).
 - `src/domain/` — estados, ajustes, cuentas, QR, llaves, menú, pedidos públicos, webhooks.
 - `src/modules/*.defs.ts` y `src/modules/<recurso>/<recurso>.routes.ts` — rutas.
