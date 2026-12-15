@@ -275,8 +275,8 @@ export function category_color(name: string): string {
 
 export type MenuCategory = { nombre: string; color: string; imagen: string | null; platillos: MenuItem[] };
 
-export async function touch_menu(branch_id = ""): Promise<MenuCategory[]> {
-  const items = await load_menu(branch_id);
+export async function touch_menu(branch_id = "", data?: KirletDataClient): Promise<MenuCategory[]> {
+  const items = await load_menu(branch_id, data);
   const by = new Map<string, MenuItem[]>();
   for (const i of items) by.set(i.category, [...(by.get(i.category) ?? []), i]);
   return [...by.entries()]

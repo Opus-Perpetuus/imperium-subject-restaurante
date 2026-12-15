@@ -4,7 +4,7 @@ import { kds_dismiss_cancelled, kds_rows, preview_order, print_order, print_stat
 import { API, SLUG, SUBJECT_ID } from "./helpers.kit.ts";
 
 const comanda_routes = define_routes({
-  "GET /rest-comanda/menu": async (ctx) => ({ data: await touch_menu(ctx.query.get("branch_id") ?? "") }),
+  "GET /rest-comanda/menu": async (ctx) => ({ data: await touch_menu(ctx.query.get("branch_id") ?? "", ctx.data) }),
   "GET /rest-comanda/:id/estaciones": async (ctx) => ({ data: await print_status(ctx.data, ctx.params.id!) }),
   "GET /rest-comanda/:id/vista-previa": async (ctx) => ({ data: await preview_order(ctx.data, ctx.params.id!, ctx.query.get("station_id") || null) }),
   "POST /rest-comanda/:id/imprimir": async (ctx) => {

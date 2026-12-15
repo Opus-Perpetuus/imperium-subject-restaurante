@@ -26,6 +26,8 @@ import { comanda_module } from "./modules/rest-comanda/rest-comanda.routes.ts";
 import { cobro_module } from "./modules/rest-cobro/rest-cobro.routes.ts";
 import { price_list_module } from "./modules/rest-price-list/rest-price-list.routes.ts";
 import { price_list_item_module } from "./modules/rest-price-list-item/rest-price-list-item.routes.ts";
+import { branch_menu_module, branch_module, customer_module, reservation_module } from "./modules/fase23.defs.ts";
+import { barrer_no_llegadas } from "./domain/reservas.ts";
 import { seed_demo } from "./seed.ts";
 import { retry_due_deliveries } from "./domain/webhooks.ts";
 
@@ -38,7 +40,8 @@ export const SUBJECT = define_subject({
   requires: { core: "13.83.0", front: "13.83.0" },
   // 1: modelo completo (§8) + pedidos públicos, QR, llaves y webhooks (§15).
   // 2: recetas con costo/merma y consumo por cuenta, operaciones sin conexión, perfil de impresora por estación.
-  schema_version: 2,
+  // 3: clientes y lealtad, reparto de propinas, reservas con lista de espera, sucursales y menú central.
+  schema_version: 3,
   // Los platillos son los productos de Almacén; el cobro y el corte reutilizan RH y Configuración.
   dependsOn: ["subject-almacen", "subject-rh"],
   // Solo `restaurante.menu-publico` se publica (pedido por QR); el resto es del personal.
@@ -63,6 +66,10 @@ export const SUBJECT = define_subject({
     cobro_module,
     price_list_module,
     price_list_item_module,
+    customer_module,
+    reservation_module,
+    branch_module,
+    branch_menu_module,
     print_log_module,
     audit_module,
     settings_module,
@@ -74,6 +81,13 @@ export const SUBJECT = define_subject({
   ],
   seed: seed_demo,
   jobs: [
+    {
+      id: "reservas-no-llegaron",
+      every_ms: 300_000,
+      run: async ({ data }) => {
+        await barrer_no_llegadas(data, null);
+      },
+    },
     {
       id: "webhook-retry",
       every_ms: 60_000,

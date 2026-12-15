@@ -76,6 +76,7 @@ export const rest_check_tables: KirletTableDecl[] = [
       { ...T("tipo", true), default: "mesa" },
       T("table_id"),
       T("contact_id"),
+      T("customer_id"),
       J("cliente"),
       I("comensales", 1),
       T("lista_precios"),
@@ -167,7 +168,7 @@ export const rest_print_log_tables: KirletTableDecl[] = [
 ];
 
 export const rest_payment_tables: KirletTableDecl[] = [
-  table("rest_payment", [T("check_id", true), T("forma", true), I("monto_cents", 0), I("propina_cents", 0), T("parte"), T("waiter_id"), T("pos_session_id"), T("pagado_en"), I("recibido_cents", 0), I("cambio_cents", 0), J("line_ids"), I("comensal", 0), { ...T("estado", true), default: "valida" }, T("anulado_en"), T("anulado_por"), T("anulado_motivo"), ...AUTHOR], [
+  table("rest_payment", [T("check_id", true), T("forma", true), I("monto_cents", 0), I("propina_cents", 0), T("parte"), T("waiter_id"), T("pos_session_id"), T("pagado_en"), I("recibido_cents", 0), I("cambio_cents", 0), J("line_ids"), I("comensal", 0), I("puntos_usados", 0), { ...T("estado", true), default: "valida" }, T("anulado_en"), T("anulado_por"), T("anulado_motivo"), ...AUTHOR], [
     { name: "idx_rest_payment_check", columns: ["check_id"] },
   ]),
 ];

@@ -190,7 +190,7 @@ export async function create_public_order(
     }
   }
 
-  const menu = await load_menu(resolved.branch_id);
+  const menu = await load_menu(resolved.branch_id, data);
   const by_id = new Map<string, MenuItem>(menu.map((m) => [m.id, m]));
   for (const it of clean.items) {
     if (!by_id.has(it.producto_id)) throw rule_error("producto_no_disponible", `El producto ${it.producto_id} no está disponible`, 422);

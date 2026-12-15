@@ -2,7 +2,7 @@ import type { DomainRow, KirletDataClient } from "@opus-perpetuus/imperium-core-
 import { call_subject, now_iso } from "@opus-perpetuus/imperium-core-kit";
 import { audit } from "./audit.ts";
 import { get_check } from "./checks.ts";
-import { resumen } from "./cobro.ts";
+import { pagar, resumen, type PagoInput } from "./cobro.ts";
 import { rule_error } from "./errors.ts";
 import { effective_settings } from "./settings.ts";
 
@@ -14,7 +14,7 @@ import { effective_settings } from "./settings.ts";
 export const FACTURACION = "subject-facturacion-electronica";
 const RFC = /^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/;
 const CP = /^\d{5}$/;
-const FORMA_SAT: Record<string, string> = { efectivo: "01", tarjeta: "04", transferencia: "03" };
+const FORMA_SAT: Record<string, string> = { efectivo: "01", tarjeta: "04", transferencia: "03", puntos: "99" };
 
 export type Cliente = { rfc: string; razon_social: string; regimen_fiscal: string; codigo_postal: string; uso_cfdi?: string; email?: string; contact_id?: string | null };
 export type InvoiceSink = (doc: Record<string, unknown>) => Promise<{ id: string; estado?: string }>;
@@ -99,4 +99,76 @@ export async function solicitar_factura(data: KirletDataClient, actor: string | 
   await data.update("rest_check", { id: check_id }, { cliente: { ...cliente, factura }, updated_by: actor, updated_at: now_iso() });
   await audit(data, { check_id, accion: "facturar", usuario: actor, despues: { documento_cfdi: res.id, rfc: cliente.rfc, total_cents: total } });
   return { factura, documento: doc };
+}
+
+// ── CFDI en un clic (fase 2, #499) ─────────────────────────────────────────────
+
+export type StatusSource = (document_id: string) => Promise<{ estado?: string; uuid?: string | null } | null>;
+const default_status: StatusSource = async (id) => {
+  const out = await call_subject<{ data?: { status?: string; uuid?: string | null }; status?: string; uuid?: string | null }>(FACTURACION, `GET /cfdi-document/${id}`, {});
+  const row = (out.data ?? out) as { status?: string; uuid?: string | null };
+  return { estado: row.status, uuid: row.uuid ?? null };
+};
+let status_source: StatusSource = default_status;
+export function set_invoice_status_source(fn: StatusSource | null): void {
+  status_source = fn ?? default_status;
+}
+
+export type FacturaUnClic = { cliente?: Partial<Cliente> | null; customer_id?: string; guardar_en_cliente?: boolean };
+
+/**
+ * Un clic: toma los datos fiscales de lo que se mande, de la cuenta o del cliente frecuente ligado, y
+ * crea el CFDI 4.0 en la facturación existente. Si ya estaba solicitada devuelve la misma (no duplica).
+ */
+export async function facturar_un_clic(data: KirletDataClient, actor: string | null, check_id: string, input: FacturaUnClic = {}) {
+  const check = await get_check(data, check_id);
+  if (check.estado_cuenta !== "pagada") throw rule_error("cuenta_no_pagada", "Solo se factura una cuenta pagada");
+  const prev = (check.cliente ?? null) as (Cliente & { factura?: { document_id?: string; estado?: string } }) | null;
+  if (prev?.factura) return { ya_solicitada: true, factura: prev.factura };
+  let fuente: Partial<Cliente> | null = input.cliente ?? (prev?.rfc ? prev : null);
+  const cid = input.customer_id ?? (check.customer_id ? String(check.customer_id) : "");
+  let customer: DomainRow | null = null;
+  if (cid) customer = await data.findOne("rest_customer", { id: cid });
+  if (!fuente && customer?.fiscal && typeof customer.fiscal === "object") fuente = customer.fiscal as Partial<Cliente>;
+  if (!fuente) throw rule_error("cliente_requerido", "No hay datos fiscales: manda el cliente (RFC, razón social, régimen, CP) o liga un cliente con datos fiscales", 400);
+  const cliente = validar_cliente(fuente);
+  await data.update("rest_check", { id: check_id }, { cliente: { ...cliente, contact_id: cliente.contact_id ?? null }, contact_id: cliente.contact_id ?? null, updated_by: actor, updated_at: now_iso() });
+  if (input.guardar_en_cliente && customer) {
+    await data.update("rest_customer", { id: String(customer.id) }, { fiscal: cliente, updated_by: actor, updated_at: now_iso() });
+  }
+  const out = await solicitar_factura(data, actor, check_id);
+  return { ya_solicitada: false, factura: out.factura };
+}
+
+/** Consulta en Facturación el estado del CFDI de la cuenta (borrador, timbrado, cancelado…) y lo guarda en la cuenta. */
+export async function estado_factura(data: KirletDataClient, check_id: string) {
+  const check = await get_check(data, check_id);
+  const cliente = (check.cliente ?? null) as (Cliente & { factura?: { document_id?: string; estado?: string; uuid?: string | null } }) | null;
+  const f = cliente?.factura;
+  if (!f?.document_id) return { facturada: false, factura: null };
+  let remoto: Awaited<ReturnType<StatusSource>> = null;
+  try {
+    remoto = await status_source(f.document_id);
+  } catch (e) {
+    return { facturada: true, factura: f, consulta_error: e instanceof Error ? e.message : String(e) };
+  }
+  if (remoto && (remoto.estado !== f.estado || (remoto.uuid ?? null) !== (f.uuid ?? null))) {
+    const factura = { ...f, estado: remoto.estado ?? f.estado, uuid: remoto.uuid ?? f.uuid ?? null, actualizada_en: now_iso() };
+    await data.update("rest_check", { id: check_id }, { cliente: { ...cliente, factura }, updated_at: now_iso() });
+    return { facturada: true, factura };
+  }
+  return { facturada: true, factura: f };
+}
+
+/** Cobrar y facturar con un solo clic: registra los pagos y, si la cuenta queda pagada, solicita el CFDI. */
+export async function cobrar_y_facturar(data: KirletDataClient, actor: string | null, check_id: string, pagos: PagoInput[], fiscal: FacturaUnClic = {}) {
+  const cobro = await pagar(data, actor, check_id, pagos);
+  if (!cobro.cerrada) return { ...cobro, factura: null, factura_pendiente: "La cuenta aún tiene saldo; factura cuando quede pagada" };
+  try {
+    const f = await facturar_un_clic(data, actor, check_id, fiscal);
+    return { ...cobro, factura: f.factura, ya_solicitada: f.ya_solicitada };
+  } catch (e) {
+    // El cobro ya quedó hecho; la factura se reintenta con POST /rest-cobro/:id/factura-un-clic.
+    return { ...cobro, factura: null, factura_error: e instanceof Error ? e.message : String(e) };
+  }
 }

@@ -4,10 +4,11 @@ import { audit } from "./audit.ts";
 import { get_check, recompute_check, set_account_state, active_waiters } from "./checks.ts";
 import { rule_error } from "./errors.ts";
 import { effective_settings } from "./settings.ts";
+import { acreditar_cuenta, aplicar_canje, devolver_canje, validar_canje } from "./lealtad.ts";
 
 /** Cobro (#497, plan §2.1 5–7, 10, 12): precuenta, ticket, división, pagos mixtos, propina, listas de precios. */
 
-export const FORMAS_PAGO = ["efectivo", "tarjeta", "transferencia"] as const;
+export const FORMAS_PAGO = ["efectivo", "tarjeta", "transferencia", "puntos"] as const;
 export type FormaPago = (typeof FORMAS_PAGO)[number];
 
 const T_CHECK = "rest_check";
@@ -212,7 +213,7 @@ export async function pagar(data: KirletDataClient, actor: string | null, check_
   const prepared: Array<{ row: DomainRow; cambio: number }> = [];
   for (const [i, p] of pagos.entries()) {
     const n = i + 1;
-    if (!(FORMAS_PAGO as readonly string[]).includes(String(p.forma))) throw rule_error("forma_invalida", `Pago ${n}: forma «${p.forma}» no válida (efectivo, tarjeta o transferencia)`, 400);
+    if (!(FORMAS_PAGO as readonly string[]).includes(String(p.forma))) throw rule_error("forma_invalida", `Pago ${n}: forma «${p.forma}» no válida (efectivo, tarjeta, transferencia o puntos)`, 400);
     let line_ids = Array.isArray(p.line_ids) ? p.line_ids.map(String) : [];
     if (p.comensal !== undefined && line_ids.length === 0) {
       line_ids = r.lines.filter((l) => Number(l.comensal) === Number(p.comensal) && !taken.has(String(l.id))).map((l) => String(l.id));
@@ -234,6 +235,7 @@ export async function pagar(data: KirletDataClient, actor: string | null, check_
     if (!is_int(propina) || propina < 0) throw rule_error("propina_invalida", `Pago ${n}: la propina debe ser un entero de centavos`, 400);
     if (propina > 0 && s.propinas_activas !== true) throw rule_error("propinas_desactivadas", "Las propinas están desactivadas en los ajustes");
     if (p.waiter_id && !all_waiters.some((w) => String(w.employee_id) === String(p.waiter_id))) throw rule_error("mesero_invalido", `Pago ${n}: el mesero no atiende esta cuenta`, 400);
+    if (p.forma === "puntos" && propina > 0) throw rule_error("propina_con_puntos", `Pago ${n}: la propina no se paga con puntos`, 400);
     let recibido = 0;
     let cambio = 0;
     if (p.forma === "efectivo") {
@@ -267,9 +269,14 @@ export async function pagar(data: KirletDataClient, actor: string | null, check_
     });
   }
   if (applied > r.pendiente_cents) throw rule_error("excede_pendiente", `Los pagos (${applied}) exceden lo pendiente (${r.pendiente_cents})`);
+  const con_puntos = prepared.filter((x) => x.row.forma === "puntos");
+  const puntos = await validar_canje(data, r.check, con_puntos.map((x) => Number(x.row.monto_cents)));
+  con_puntos.forEach((x, i) => (x.row.puntos_usados = puntos[i]));
   const saved: DomainRow[] = [];
   for (const { row } of prepared) {
-    saved.push(await data.insert(T_PAY, row));
+    const ins = await data.insert(T_PAY, row);
+    saved.push(ins);
+    if (row.forma === "puntos") await aplicar_canje(data, actor, r.check, ins, Number(row.puntos_usados));
     await audit(data, { check_id, accion: "cobrar", usuario: actor, despues: { pago_id: row.id, forma: row.forma, monto_cents: row.monto_cents, propina_cents: row.propina_cents, parte: row.parte } });
   }
   const after = await resumen(data, check_id);
@@ -280,6 +287,8 @@ export async function pagar(data: KirletDataClient, actor: string | null, check_
     await set_account_state(data, actor, check_id, "pagada");
     cerrada = true;
   }
+  let lealtad: Awaited<ReturnType<typeof acreditar_cuenta>> = null;
+  if (cerrada) lealtad = await acreditar_cuenta(data, actor, check_id).catch(() => null);
   const final = await get_check(data, check_id);
   void waiters;
   return {
@@ -290,6 +299,7 @@ export async function pagar(data: KirletDataClient, actor: string | null, check_
     propina_cents: after.propina_cents,
     cambio_cents: prepared.reduce((sum, p) => sum + p.cambio, 0),
     cerrada,
+    ...(lealtad ? { lealtad } : {}),
   };
 }
 
@@ -303,6 +313,7 @@ export async function anular_pago(data: KirletDataClient, actor: string | null, 
   if (check.estado_cuenta !== "por_cobrar" && check.estado_cuenta !== "ocupada") throw rule_error("cuenta_cerrada", "La cuenta ya está cerrada; reábrela con el permiso correspondiente");
   const ts = now_iso();
   await data.update(T_PAY, { id: payment_id }, { estado: "anulada", anulado_en: ts, anulado_por: actor, anulado_motivo: motivo.trim(), updated_by: actor, updated_at: ts });
+  await devolver_canje(data, actor, pay);
   await audit(data, { check_id: String(check.id), accion: "cobrar", usuario: actor, motivo: motivo.trim(), antes: { pago_id: payment_id, monto_cents: pay.monto_cents, forma: pay.forma }, despues: { anulado: true } });
   const after = await resumen(data, String(check.id));
   await data.update(T_CHECK, { id: String(check.id) }, { propina_cents: after.propina_cents, updated_at: now_iso() });
