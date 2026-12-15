@@ -295,7 +295,21 @@ export type DraftLineInput = {
   modifiers?: Array<{ modifier_id?: string; nombre: string; precio_cents?: number }>;
   origen?: string;
   public_order_id?: string | null;
+  /** Tiempo: 0 sin tiempo, 1 sale al confirmar, 2+ espera a que se marche. */
+  curso?: number;
 };
+
+export function clamp_curso(v: unknown): number {
+  const n = Math.trunc(Number(v ?? 0));
+  return Number.isFinite(n) ? Math.min(9, Math.max(0, n)) : 0;
+}
+
+/** ¿La línea ya puede verse en cocina? Tiempo 0/1 al confirmar; 2+ cuando se marcha. */
+export function curso_marchado(check: DomainRow, curso: number): boolean {
+  if (curso <= 1) return true;
+  const fired = Array.isArray(check.cursos_marchados) ? (check.cursos_marchados as unknown[]).map(Number) : [];
+  return fired.includes(curso);
+}
 
 export async function add_draft_line(data: KirletDataClient, actor: string | null, check_id: string, input: DraftLineInput): Promise<DomainRow> {
   const check = await get_open_check(data, check_id);
@@ -318,6 +332,7 @@ export async function add_draft_line(data: KirletDataClient, actor: string | nul
     notas: input.notas ?? null,
     station_id: input.station_id ?? null,
     estado_linea: "borrador",
+    curso: clamp_curso(input.curso),
     confirmada_en: null,
     cambio_pendiente: false,
     last_printed_snapshot: null,
@@ -357,7 +372,7 @@ export async function update_line(
   data: KirletDataClient,
   actor: string | null,
   line_id: string,
-  patch: { cantidad?: number; notas?: string; comensal?: number },
+  patch: { cantidad?: number; notas?: string; comensal?: number; curso?: number },
 ): Promise<DomainRow> {
   const line = await data.findOne(T_LINE, { id: line_id });
   if (!line) throw rule_error("linea_no_encontrada", "La línea no existe", 404);
@@ -372,6 +387,10 @@ export async function update_line(
   }
   if (patch.notas !== undefined) clean.notas = String(patch.notas).slice(0, 500);
   if (patch.comensal !== undefined) clean.comensal = patch.comensal;
+  if (patch.curso !== undefined && clamp_curso(patch.curso) !== Number(line.curso ?? 0)) {
+    if (line.estado_linea !== "borrador") throw rule_error("curso_confirmado", "El tiempo solo se cambia en el borrador");
+    clean.curso = clamp_curso(patch.curso);
+  }
   if (Object.keys(clean).length === 0) return line;
   const confirmed = line.estado_linea !== "borrador";
   if (confirmed && (clean.cantidad !== undefined || clean.notas !== undefined)) clean.cambio_pendiente = true;
@@ -409,14 +428,15 @@ export async function confirm_check(
   check_id: string,
   opts: { public_order_id?: string } = {},
 ): Promise<{ check: DomainRow; confirmadas: number }> {
-  await get_open_check(data, check_id);
+  const open = await get_open_check(data, check_id);
   const where: Record<string, string> = { check_id, estado_linea: "borrador" };
   if (opts.public_order_id) where.public_order_id = opts.public_order_id;
   const drafts = await data.findMany(T_LINE, { where, limit: 5000 });
   if (!drafts.length) throw rule_error("nada_que_confirmar", "No hay borrador que confirmar");
   const ts = now_iso();
   for (const d of drafts) {
-    await data.update(T_LINE, { id: String(d.id) }, { estado_linea: "pendiente", confirmada_en: ts, updated_by: actor, updated_at: ts });
+    const fires = curso_marchado(open, Number(d.curso ?? 0));
+    await data.update(T_LINE, { id: String(d.id) }, { estado_linea: "pendiente", confirmada_en: ts, marchada_en: fires ? ts : null, updated_by: actor, updated_at: ts });
   }
   await audit(data, {
     check_id,
@@ -496,7 +516,12 @@ export async function set_line_state(data: KirletDataClient, actor: string | nul
     throw rule_error("transicion_invalida", `No se puede pasar de ${line.estado_linea} a ${estado}`);
   }
   const ts = now_iso();
-  const updated = (await data.update(T_LINE, { id: line_id }, { estado_linea: estado, cambio_pendiente: false, updated_by: actor, updated_at: ts })) ?? line;
+  const stamp: DomainRow = {};
+  if (estado === "en_preparacion") stamp.preparacion_en = ts;
+  if (estado === "listo") stamp.listo_en = ts;
+  if (estado === "entregado") stamp.entregado_en = ts;
+  if (!line.marchada_en) stamp.marchada_en = ts;
+  const updated = (await data.update(T_LINE, { id: line_id }, { estado_linea: estado, cambio_pendiente: false, ...stamp, updated_by: actor, updated_at: ts })) ?? line;
   await audit(data, { check_id: String(line.check_id), line_id, accion: "estado", usuario: actor, antes: { estado_linea: line.estado_linea }, despues: { estado_linea: estado } });
   await recompute_check(data, String(line.check_id));
   return updated;

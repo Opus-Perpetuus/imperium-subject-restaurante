@@ -92,6 +92,8 @@ export const rest_check_tables: KirletTableDecl[] = [
       I("total_cents", 0),
       T("pos_session_id"),
       B("lock_preview", false),
+      // Tiempos (cursos) ya marchados a cocina: [2, 3…]. El 0 y el 1 salen al confirmar.
+      J("cursos_marchados"),
       ...AUTHOR,
     ],
     [
@@ -134,6 +136,12 @@ export const rest_line_tables: KirletTableDecl[] = [
       T("autorizo"),
       T("origen"),
       T("public_order_id"),
+      // Fase 2 KDS: tiempo (curso) y marcas de hora por estado.
+      I("curso", 0),
+      T("marchada_en"),
+      T("preparacion_en"),
+      T("listo_en"),
+      T("entregado_en"),
       ...AUTHOR,
     ],
     [

@@ -1,7 +1,7 @@
 import type { DomainRow, KirletDataClient } from "@opus-perpetuus/imperium-core-kit";
 import { new_id, now_iso } from "@opus-perpetuus/imperium-core-kit";
 import { audit } from "./audit.ts";
-import { get_check, active_waiters } from "./checks.ts";
+import { get_check, active_waiters, curso_marchado } from "./checks.ts";
 import { rule_error } from "./errors.ts";
 import { effective_settings } from "./settings.ts";
 import { load_menu, type MenuItem } from "./menu.ts";
@@ -42,6 +42,10 @@ export type KitchenLine = {
   modificadores: string;
   comensal: number;
   marca: Marca | null;
+  /** Tiempo (curso); 0 = sin tiempo. */
+  curso: number;
+  /** Tiempo 2+ aún sin marchar: cocina lo prepara cuando lo pidan. */
+  en_espera: boolean;
 };
 
 export type KitchenOrder = {
@@ -93,6 +97,8 @@ async function build_order(data: KirletDataClient, check_id: string, station_id:
       modificadores: m,
       comensal: Number(l.comensal ?? 0),
       marca,
+      curso: Number(l.curso ?? 0),
+      en_espera: l.estado_linea !== "cancelado" && !curso_marchado(check, Number(l.curso ?? 0)),
     });
     touched.push(l);
   }
@@ -122,7 +128,8 @@ export function kitchen_text(o: Omit<KitchenOrder, "texto">): string {
   for (const l of o.lineas) {
     const tag = l.marca ? `[${l.marca}] ` : "";
     const qty = l.cantidad_anterior !== null ? `${l.cantidad_anterior}→${l.cantidad}` : String(l.cantidad);
-    rows.push(`${tag}${qty} x ${l.producto}${l.comensal ? ` (comensal ${l.comensal})` : ""}`);
+    const curso = l.curso ? `T${l.curso}${l.en_espera ? " ESPERAR" : ""} · ` : "";
+    rows.push(`${tag}${curso}${qty} x ${l.producto}${l.comensal ? ` (comensal ${l.comensal})` : ""}`);
     if (l.modificadores) rows.push(`   + ${l.modificadores}`);
     if (l.notas) rows.push(`   * ${l.notas}`);
   }
@@ -215,6 +222,8 @@ export type KdsRow = {
   estado_linea: string;
   aviso: string;
   minutos: number;
+  curso: number;
+  station_id: string | null;
 };
 
 const KDS_ESTADOS = ["pendiente", "en_preparacion", "listo"];
@@ -236,7 +245,9 @@ export async function kds_rows(data: KirletDataClient, opts: { station_id?: stri
     if (opts.station_id && station_key(l.station_id as string | null) !== station_key(opts.station_id)) continue;
     const cancelled_pending = l.estado_linea === "cancelado" && l.cambio_pendiente === true;
     if (!KDS_ESTADOS.includes(String(l.estado_linea)) && !cancelled_pending) continue;
-    const since = Date.parse(String(l.confirmada_en ?? l.created_at));
+    // Tiempo 2+ sin marchar: lo ve el expeditor («en espera»), no la estación.
+    if (!cancelled_pending && !curso_marchado(c, Number(l.curso ?? 0))) continue;
+    const since = Date.parse(String(l.marchada_en ?? l.confirmada_en ?? l.created_at));
     rows.push({
       id: String(l.id),
       check_id: String(l.check_id),
@@ -250,6 +261,8 @@ export async function kds_rows(data: KirletDataClient, opts: { station_id?: stri
       estado_linea: String(l.estado_linea),
       aviso: cancelled_pending ? "CANCELADO" : l.cambio_pendiente ? "CAMBIO" : "",
       minutos: Number.isFinite(since) ? Math.max(0, Math.floor((now - since) / 60000)) : 0,
+      curso: Number(l.curso ?? 0),
+      station_id: l.station_id ? String(l.station_id) : null,
     });
   }
   return rows.sort((a, b) => b.minutos - a.minutos);

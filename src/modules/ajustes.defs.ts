@@ -108,7 +108,7 @@ export const settings_module = define_module({
           page: {
             component: "nox.page",
             props: { title: "Modos de operación", subtitle: "Restaurante · se cambian sin tocar código" },
-            children: [{ component: "nox.form", props: { method: "PUT", action: `${API}/rest-settings/values`, anchor: "restaurante-ajustes" }, children } as NoxUiNode],
+            children: [{ component: "nox.form", props: { method: "PUT", action: "api://rest-settings/values", anchor: "restaurante-ajustes" }, children } as NoxUiNode],
           },
         };
       },

@@ -1,6 +1,9 @@
 {
   "feature": "restaurante",
-  "action": "GET /health y GET /manifest de subject-restaurante",
-  "result": "pendiente de la primera corrida contra el núcleo",
-  "artifacts": ["evidence/restaurante/README.md"]
+  "action": "Feature map por HTTP (app en :3299 con menú fijo): captura-cuenta, tiempos, kds, expeditor y todo-el-dia, clic en los anchors del mapa",
+  "result": "63 pasos, 0 fallas",
+  "artifacts": [
+    "evidence/restaurante/README.md",
+    "evidence/restaurante/captura-kds.json"
+  ]
 }

@@ -1,0 +1,376 @@
+{
+ "base": "http://127.0.0.1:3299",
+ "pasos": 63,
+ "fallas": 0,
+ "log": [
+  {
+   "step": "mapa captura-cuenta con anchors",
+   "ok": true,
+   "extra": [
+    "restaurante-cuenta-abrir",
+    "restaurante-cuentas-lista",
+    "restaurante-cuenta-platillo",
+    "restaurante-cuenta-linea-mas",
+    "restaurante-cuenta-linea-editar",
+    "restaurante-cuenta-confirmar",
+    "restaurante-cuenta-imprimir",
+    "restaurante-cuenta-borrador-linea",
+    "restaurante-cuenta-comanda-linea",
+    "restaurante-cuenta-bitacora"
+   ]
+  },
+  {
+   "step": "acción relativa api://rest-check/open",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "Abrir cuenta 201",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "then lleva a la captura",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "lista de cuentas abre la captura",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "acción relativa api://rest-comanda/rchk_320e34a7fec849a6/agregar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "toque Agua de horchata · $30.00",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "acción relativa api://rest-comanda/rchk_320e34a7fec849a6/agregar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "toque Flan · $45.00",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "acción relativa api://rest-comanda/rchk_320e34a7fec849a6/agregar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "toque Tacos al pastor · $85.00",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "acción relativa api://rest-comanda/linea/rlin_50856a9ed8a941aa/mas",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "+ suma",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "acción relativa api://rest-comanda/linea/rlin_50856a9ed8a941aa/editar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "notas por formulario",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "captura: restaurante-cuenta-platillo presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "captura: restaurante-cuenta-linea-mas presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "captura: restaurante-cuenta-linea-editar presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "captura: restaurante-cuenta-confirmar presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "captura: restaurante-cuenta-borrador-linea presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "captura: restaurante-cuenta-bitacora presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "acción relativa api://rest-check/rchk_320e34a7fec849a6/confirm",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "Confirmar 200",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "confirmar no imprime",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "botones por estación",
+   "ok": true,
+   "extra": [
+    "Imprimir Barra (1)",
+    "Imprimir Cocina (2)"
+   ]
+  },
+  {
+   "step": "acción relativa api://rest-comanda/rchk_320e34a7fec849a6/imprimir",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "imprimir marca NUEVO",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "pasa a Reimprimir",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "captura (después): restaurante-cuenta-platillo presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "captura (después): restaurante-cuenta-linea-mas presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "captura (después): restaurante-cuenta-linea-editar presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "captura (después): restaurante-cuenta-imprimir presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "captura (después): restaurante-cuenta-comanda-linea presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "captura (después): restaurante-cuenta-bitacora presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "selector de tiempo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "acción relativa api://rest-comanda/rchk_320e34a7fec849a6/agregar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "T2 no está en cocina antes de marchar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "T2 en expeditor",
+   "ok": true,
+   "extra": {
+    "id": "rchk_320e34a7fec849a6",
+    "check_id": "rchk_320e34a7fec849a6",
+    "folio": "R-00001",
+    "mesa": "Mesa 1",
+    "meseros": "",
+    "pendientes": 3,
+    "en_preparacion": 0,
+    "listos": 0,
+    "entregados": 0,
+    "en_espera": 1,
+    "cursos_en_espera": "T2",
+    "siguiente_curso": 2,
+    "estaciones": "Barra 0/1 · Cocina 0/2",
+    "listo_para_servir": false,
+    "estado": "En cocina",
+    "minutos": 0,
+    "_id": "rchk_320e34a7fec849a6",
+    "_href": "/internal/cuenta?id=rchk_320e34a7fec849a6"
+   }
+  },
+  {
+   "step": "acción relativa api://rest-comanda/rchk_320e34a7fec849a6/marchar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "Marchar T2",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "T2 aparece en cocina",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "kds: restaurante-kds-estacion presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "kds: restaurante-kds-avanzar presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "kds: restaurante-kds-ticket presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "kds: restaurante-kds-linea presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "kds: restaurante-kds-lista presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "acción relativa api://rest-comanda/linea/rlin_449227d6dd2a48e9/avanzar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "acción relativa api://rest-comanda/linea/rlin_d05caee013aa4e85/avanzar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "acción relativa api://rest-comanda/linea/rlin_79f84d4840014580/avanzar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "acción relativa api://rest-comanda/linea/rlin_449227d6dd2a48e9/avanzar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "acción relativa api://rest-comanda/linea/rlin_d05caee013aa4e85/avanzar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "acción relativa api://rest-comanda/linea/rlin_79f84d4840014580/avanzar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "cocina vacía tras Empezar→Listo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "expeditor: restaurante-expeditor-entregar presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "expeditor: restaurante-expeditor-cuenta presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "expeditor: restaurante-expeditor-lista presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "expeditor: restaurante-expeditor-tiempos presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "acción relativa api://rest-comanda/rchk_320e34a7fec849a6/entregar-listos",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "Entregar listos",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "tiempos por estación",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "todo-el-dia: restaurante-todo-el-dia-estacion presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "todo-el-dia: restaurante-todo-el-dia-lista presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "todo el día suma tacos",
+   "ok": true,
+   "extra": [
+    {
+     "id": "Cocina|Tacos al pastor",
+     "producto": "Tacos al pastor",
+     "estacion": "Cocina",
+     "pendientes": 3,
+     "en_preparacion": 0,
+     "por_hacer": 3,
+     "en_espera": 0,
+     "cuentas": 1
+    },
+    {
+     "id": "Barra|Agua de horchata",
+     "producto": "Agua de horchata",
+     "estacion": "Barra",
+     "pendientes": 2,
+     "en_preparacion": 0,
+     "por_hacer": 2,
+     "en_espera": 0,
+     "cuentas": 1
+    }
+   ]
+  }
+ ]
+}

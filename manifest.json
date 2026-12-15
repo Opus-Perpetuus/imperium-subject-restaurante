@@ -279,6 +279,14 @@
           "permission": "subject.restaurante.rest-comanda.read"
         },
         {
+          "id": "menu-restaurante-cuentas",
+          "label": "Cuentas abiertas",
+          "pageId": "restaurante.cuenta",
+          "order": 4,
+          "path": "cuenta",
+          "permission": "subject.restaurante.rest-comanda.read"
+        },
+        {
           "id": "menu-restaurante-cocina",
           "label": "Cocina y barra",
           "pageId": "restaurante.kds",
@@ -287,10 +295,26 @@
           "permission": "subject.restaurante.rest-comanda.read"
         },
         {
+          "id": "menu-restaurante-expeditor",
+          "label": "Expeditor",
+          "pageId": "restaurante.expeditor",
+          "order": 7,
+          "path": "expeditor",
+          "permission": "subject.restaurante.rest-comanda.read"
+        },
+        {
+          "id": "menu-restaurante-todo-el-dia",
+          "label": "Todo el día",
+          "pageId": "restaurante.todo-el-dia",
+          "order": 8,
+          "path": "todo-el-dia",
+          "permission": "subject.restaurante.rest-comanda.read"
+        },
+        {
           "id": "menu-rest-modifier-group",
           "label": "Modificadores",
           "pageId": "restaurante.rest-modifier-group",
-          "order": 70,
+          "order": 100,
           "path": "rest-modifier-group",
           "permission": "subject.restaurante.rest-modifier-group.read"
         },
@@ -298,7 +322,7 @@
           "id": "menu-rest-modifier",
           "label": "Opciones de modificadores",
           "pageId": "restaurante.rest-modifier",
-          "order": 80,
+          "order": 110,
           "path": "rest-modifier",
           "permission": "subject.restaurante.rest-modifier.read"
         },
@@ -306,7 +330,7 @@
           "id": "menu-rest-station",
           "label": "Estaciones",
           "pageId": "restaurante.rest-station",
-          "order": 90,
+          "order": 120,
           "path": "rest-station",
           "permission": "subject.restaurante.rest-station.read"
         },
@@ -314,7 +338,7 @@
           "id": "menu-rest-category-station",
           "label": "Categorías por estación",
           "pageId": "restaurante.rest-category-station",
-          "order": 100,
+          "order": 130,
           "path": "rest-category-station",
           "permission": "subject.restaurante.rest-category-station.read"
         },
@@ -322,7 +346,7 @@
           "id": "menu-rest-recipe",
           "label": "Recetas",
           "pageId": "restaurante.rest-recipe",
-          "order": 110,
+          "order": 140,
           "path": "rest-recipe",
           "permission": "subject.restaurante.rest-recipe.read"
         },
@@ -330,7 +354,7 @@
           "id": "menu-rest-recipe-line",
           "label": "Insumos de recetas",
           "pageId": "restaurante.rest-recipe-line",
-          "order": 120,
+          "order": 150,
           "path": "rest-recipe-line",
           "permission": "subject.restaurante.rest-recipe-line.read"
         },
@@ -338,7 +362,7 @@
           "id": "menu-rest-payment",
           "label": "Pagos",
           "pageId": "restaurante.rest-payment",
-          "order": 130,
+          "order": 160,
           "path": "rest-payment",
           "permission": "subject.restaurante.rest-payment.read"
         },
@@ -354,7 +378,7 @@
           "id": "menu-rest-price-list",
           "label": "Listas de precios",
           "pageId": "restaurante.rest-price-list",
-          "order": 150,
+          "order": 180,
           "path": "rest-price-list",
           "permission": "subject.restaurante.rest-price-list.read"
         },
@@ -362,7 +386,7 @@
           "id": "menu-rest-price-list-item",
           "label": "Precios de listas",
           "pageId": "restaurante.rest-price-list-item",
-          "order": 160,
+          "order": 190,
           "path": "rest-price-list-item",
           "permission": "subject.restaurante.rest-price-list-item.read"
         },
@@ -370,7 +394,7 @@
           "id": "menu-rest-print-log",
           "label": "Impresiones",
           "pageId": "restaurante.rest-print-log",
-          "order": 170,
+          "order": 200,
           "path": "rest-print-log",
           "permission": "subject.restaurante.rest-print-log.read"
         },
@@ -378,7 +402,7 @@
           "id": "menu-rest-audit-log",
           "label": "Bitácora",
           "pageId": "restaurante.rest-audit-log",
-          "order": 180,
+          "order": 210,
           "path": "rest-audit-log",
           "permission": "subject.restaurante.rest-audit-log.read"
         },
@@ -386,7 +410,7 @@
           "id": "menu-rest-settings",
           "label": "Modos de operación",
           "pageId": "restaurante.rest-settings",
-          "order": 190,
+          "order": 220,
           "path": "rest-settings",
           "permission": "subject.restaurante.rest-settings.read"
         },
@@ -394,7 +418,7 @@
           "id": "menu-rest-status-def",
           "label": "Estados",
           "pageId": "restaurante.rest-status-def",
-          "order": 200,
+          "order": 230,
           "path": "rest-status-def",
           "permission": "subject.restaurante.rest-status-def.read"
         },
@@ -402,7 +426,7 @@
           "id": "menu-rest-qr-token",
           "label": "Códigos QR",
           "pageId": "restaurante.rest-qr-token",
-          "order": 210,
+          "order": 240,
           "path": "rest-qr-token",
           "permission": "subject.restaurante.rest-qr-token.read"
         },
@@ -410,7 +434,7 @@
           "id": "menu-rest-api-key",
           "label": "Llaves de API",
           "pageId": "restaurante.rest-api-key",
-          "order": 220,
+          "order": 250,
           "path": "rest-api-key",
           "permission": "subject.restaurante.rest-api-key.read"
         },
@@ -418,7 +442,7 @@
           "id": "menu-rest-webhook",
           "label": "Webhooks",
           "pageId": "restaurante.rest-webhook",
-          "order": 230,
+          "order": 260,
           "path": "rest-webhook",
           "permission": "subject.restaurante.rest-webhook.read"
         }
@@ -459,6 +483,21 @@
     {
       "id": "restaurante.kds",
       "path": "cocina",
+      "permission": "subject.restaurante.rest-comanda.read"
+    },
+    {
+      "id": "restaurante.cuenta",
+      "path": "cuenta",
+      "permission": "subject.restaurante.rest-comanda.read"
+    },
+    {
+      "id": "restaurante.expeditor",
+      "path": "expeditor",
+      "permission": "subject.restaurante.rest-comanda.read"
+    },
+    {
+      "id": "restaurante.todo-el-dia",
+      "path": "todo-el-dia",
       "permission": "subject.restaurante.rest-comanda.read"
     },
     {

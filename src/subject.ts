@@ -38,7 +38,8 @@ export const SUBJECT = define_subject({
   requires: { core: "13.83.0", front: "13.83.0" },
   // 1: modelo completo (§8) + pedidos públicos, QR, llaves y webhooks (§15).
   // 2: recetas con costo/merma y consumo por cuenta, operaciones sin conexión, perfil de impresora por estación.
-  schema_version: 2,
+  // 3: KDS fase 2 — tiempo (curso) por línea, marcas de hora por estado y cursos marchados por cuenta.
+  schema_version: 3,
   // Los platillos son los productos de Almacén; el cobro y el corte reutilizan RH y Configuración.
   dependsOn: ["subject-almacen", "subject-rh"],
   // Solo `restaurante.menu-publico` se publica (pedido por QR); el resto es del personal.

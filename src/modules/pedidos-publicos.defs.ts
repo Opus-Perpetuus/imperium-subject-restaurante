@@ -182,7 +182,7 @@ export const MENU_PAGE = {
         }
         fields.push({ component: "nox.input-textarea", props: { name: "notas", label: "Notas para la cocina", anchor: "field-notas" } } as NoxUiNode);
         fields.push({ component: "nox.button", props: { text: "Enviar pedido", anchor: "restaurante-menu-enviar" }, text: "Enviar pedido" } as NoxUiNode);
-        children = [{ component: "nox.form", props: { method: "POST", action: `${API}/public/pedidos`, anchor: "restaurante-menu-form" }, children: fields } as NoxUiNode];
+        children = [{ component: "nox.form", props: { method: "POST", action: "api://public/pedidos", anchor: "restaurante-menu-form" }, children: fields } as NoxUiNode];
       }
     } catch {
       children = [alert("Este código QR no es válido o ya no está vigente. Pide ayuda al personal.")];
