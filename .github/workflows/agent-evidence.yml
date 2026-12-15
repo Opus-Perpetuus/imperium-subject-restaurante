@@ -11,6 +11,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          # vendor/kit es submódulo público de imperium-core-kit
+          submodules: recursive
       - name: Generar el manifiesto de la punta del PR
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
