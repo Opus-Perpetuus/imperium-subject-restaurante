@@ -135,6 +135,30 @@
       "label": "Editar Pagos"
     },
     {
+      "id": "subject.restaurante.rest-cobro.read",
+      "label": "Ver cobro, caja y reportes"
+    },
+    {
+      "id": "subject.restaurante.rest-cobro.write",
+      "label": "Cobrar, abrir y cerrar caja, facturar"
+    },
+    {
+      "id": "subject.restaurante.rest-price-list.read",
+      "label": "Ver Listas de precios"
+    },
+    {
+      "id": "subject.restaurante.rest-price-list.write",
+      "label": "Editar Listas de precios"
+    },
+    {
+      "id": "subject.restaurante.rest-price-list-item.read",
+      "label": "Ver Precios de listas"
+    },
+    {
+      "id": "subject.restaurante.rest-price-list-item.write",
+      "label": "Editar Precios de listas"
+    },
+    {
       "id": "subject.restaurante.rest-print-log.read",
       "label": "Ver Impresiones"
     },
@@ -319,10 +343,34 @@
           "permission": "subject.restaurante.rest-payment.read"
         },
         {
+          "id": "menu-restaurante-cortes-caja",
+          "label": "Cortes de caja",
+          "pageId": "restaurante.cortes-caja",
+          "order": 7,
+          "path": "cortes-de-caja",
+          "permission": "subject.restaurante.rest-cobro.read"
+        },
+        {
+          "id": "menu-rest-price-list",
+          "label": "Listas de precios",
+          "pageId": "restaurante.rest-price-list",
+          "order": 150,
+          "path": "rest-price-list",
+          "permission": "subject.restaurante.rest-price-list.read"
+        },
+        {
+          "id": "menu-rest-price-list-item",
+          "label": "Precios de listas",
+          "pageId": "restaurante.rest-price-list-item",
+          "order": 160,
+          "path": "rest-price-list-item",
+          "permission": "subject.restaurante.rest-price-list-item.read"
+        },
+        {
           "id": "menu-rest-print-log",
           "label": "Impresiones",
           "pageId": "restaurante.rest-print-log",
-          "order": 140,
+          "order": 170,
           "path": "rest-print-log",
           "permission": "subject.restaurante.rest-print-log.read"
         },
@@ -330,7 +378,7 @@
           "id": "menu-rest-audit-log",
           "label": "Bitácora",
           "pageId": "restaurante.rest-audit-log",
-          "order": 150,
+          "order": 180,
           "path": "rest-audit-log",
           "permission": "subject.restaurante.rest-audit-log.read"
         },
@@ -338,7 +386,7 @@
           "id": "menu-rest-settings",
           "label": "Modos de operación",
           "pageId": "restaurante.rest-settings",
-          "order": 160,
+          "order": 190,
           "path": "rest-settings",
           "permission": "subject.restaurante.rest-settings.read"
         },
@@ -346,7 +394,7 @@
           "id": "menu-rest-status-def",
           "label": "Estados",
           "pageId": "restaurante.rest-status-def",
-          "order": 170,
+          "order": 200,
           "path": "rest-status-def",
           "permission": "subject.restaurante.rest-status-def.read"
         },
@@ -354,7 +402,7 @@
           "id": "menu-rest-qr-token",
           "label": "Códigos QR",
           "pageId": "restaurante.rest-qr-token",
-          "order": 180,
+          "order": 210,
           "path": "rest-qr-token",
           "permission": "subject.restaurante.rest-qr-token.read"
         },
@@ -362,7 +410,7 @@
           "id": "menu-rest-api-key",
           "label": "Llaves de API",
           "pageId": "restaurante.rest-api-key",
-          "order": 190,
+          "order": 220,
           "path": "rest-api-key",
           "permission": "subject.restaurante.rest-api-key.read"
         },
@@ -370,7 +418,7 @@
           "id": "menu-rest-webhook",
           "label": "Webhooks",
           "pageId": "restaurante.rest-webhook",
-          "order": 200,
+          "order": 230,
           "path": "rest-webhook",
           "permission": "subject.restaurante.rest-webhook.read"
         }
@@ -447,6 +495,21 @@
       "id": "restaurante.rest-payment",
       "path": "rest-payment",
       "permission": "subject.restaurante.rest-payment.read"
+    },
+    {
+      "id": "restaurante.cortes-caja",
+      "path": "cortes-de-caja",
+      "permission": "subject.restaurante.rest-cobro.read"
+    },
+    {
+      "id": "restaurante.rest-price-list",
+      "path": "rest-price-list",
+      "permission": "subject.restaurante.rest-price-list.read"
+    },
+    {
+      "id": "restaurante.rest-price-list-item",
+      "path": "rest-price-list-item",
+      "permission": "subject.restaurante.rest-price-list-item.read"
     },
     {
       "id": "restaurante.rest-print-log",
@@ -543,6 +606,9 @@
     "rest-recipe": "rest-recipe",
     "rest-recipe-line": "rest-recipe-line",
     "rest-payment": "rest-payment",
+    "rest-cobro": "rest-cobro",
+    "rest-price-list": "rest-price-list",
+    "rest-price-list-item": "rest-price-list-item",
     "rest-print-log": "rest-print-log",
     "rest-audit-log": "rest-audit-log",
     "rest-settings": "rest-settings",

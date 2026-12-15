@@ -23,6 +23,9 @@ import { public_module } from "./modules/public/public.routes.ts";
 import { impresion_module } from "./modules/rest-impresion/rest-impresion.routes.ts";
 import { offline_module } from "./modules/rest-offline/rest-offline.routes.ts";
 import { comanda_module } from "./modules/rest-comanda/rest-comanda.routes.ts";
+import { cobro_module } from "./modules/rest-cobro/rest-cobro.routes.ts";
+import { price_list_module } from "./modules/rest-price-list/rest-price-list.routes.ts";
+import { price_list_item_module } from "./modules/rest-price-list-item/rest-price-list-item.routes.ts";
 import { seed_demo } from "./seed.ts";
 import { retry_due_deliveries } from "./domain/webhooks.ts";
 
@@ -57,6 +60,9 @@ export const SUBJECT = define_subject({
     recipe_module,
     recipe_line_module,
     payment_module,
+    cobro_module,
+    price_list_module,
+    price_list_item_module,
     print_log_module,
     audit_module,
     settings_module,
