@@ -28,6 +28,11 @@ import { price_list_module } from "./modules/rest-price-list/rest-price-list.rou
 import { price_list_item_module } from "./modules/rest-price-list-item/rest-price-list-item.routes.ts";
 import { branch_menu_module, branch_module, customer_module, reservation_module } from "./modules/fase23.defs.ts";
 import { barrer_no_llegadas } from "./domain/reservas.ts";
+import { waste_module } from "./modules/rest-merma/rest-merma.routes.ts";
+import { stock_module } from "./modules/rest-inventario/rest-inventario.routes.ts";
+import { import_module } from "./modules/rest-importar/rest-importar.routes.ts";
+import { whatsapp_module } from "./modules/rest-whatsapp/rest-whatsapp.routes.ts";
+import { aggregator_module } from "./modules/rest-agregador/rest-agregador.routes.ts";
 import { seed_demo } from "./seed.ts";
 import { retry_due_deliveries } from "./domain/webhooks.ts";
 
@@ -42,7 +47,8 @@ export const SUBJECT = define_subject({
   // 2: recetas con costo/merma y consumo por cuenta, operaciones sin conexión, perfil de impresora por estación.
   // 3: clientes y lealtad, reparto de propinas, reservas con lista de espera, sucursales y menú central.
   // 4: KDS fase 2 — tiempo (curso) por línea, marcas de hora por estado y cursos marchados por cuenta.
-  schema_version: 4,
+  // 5: mermas, inventario teórico vs físico, importación de menú, sesiones del bot de WhatsApp y agregadores.
+  schema_version: 5,
   // Los platillos son los productos de Almacén; el cobro y el corte reutilizan RH y Configuración.
   dependsOn: ["subject-almacen", "subject-rh"],
   // Solo `restaurante.menu-publico` se publica (pedido por QR); el resto es del personal.
@@ -78,6 +84,11 @@ export const SUBJECT = define_subject({
     qr_module,
     api_key_module,
     webhook_module,
+    waste_module,
+    stock_module,
+    import_module,
+    whatsapp_module,
+    aggregator_module,
     public_module,
   ],
   seed: seed_demo,

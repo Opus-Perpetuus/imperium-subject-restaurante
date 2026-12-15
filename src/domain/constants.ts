@@ -32,7 +32,9 @@ export type EstadoLinea = (typeof ESTADOS_LINEA)[number];
 export const ESTADOS_ENTREGA = ["recibido", "en_preparacion", "listo", "en_camino", "entregado"] as const;
 export type EstadoEntrega = (typeof ESTADOS_ENTREGA)[number];
 
-export const CANALES = ["qr", "autoservicio", "web", "api", "whatsapp", "mostrador"] as const;
+export const CANALES = ["qr", "autoservicio", "web", "api", "whatsapp", "mostrador", "rappi", "uber_eats", "didi"] as const;
+/** Canales que solo puede poner un conector interno (no se aceptan en el cuerpo de la API pública). */
+export const CANALES_AGREGADOR = ["rappi", "uber_eats", "didi"] as const;
 export type Canal = (typeof CANALES)[number];
 
 export const REVISIONES = ["pendiente", "aceptado", "rechazado"] as const;

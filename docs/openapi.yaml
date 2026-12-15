@@ -40,3 +40,17 @@ paths:
       summary: Registrar webhook (el secreto se muestra una sola vez; firma X-Restaurante-Signature)
       security: [{ ApiKey: [] }]
       responses: { "201": { description: creado }, "400": { description: URL no permitida } }
+  /public/whatsapp/webhook:
+    get:
+      summary: Apretón de manos de Meta (devuelve hub.challenge si hub.verify_token coincide). Solo con whatsapp_proveedor=meta_cloud.
+      parameters: [{ name: hub.mode, in: query, schema: { type: string } }, { name: hub.verify_token, in: query, schema: { type: string } }, { name: hub.challenge, in: query, schema: { type: string } }, { name: sucursal, in: query, schema: { type: string } }]
+      responses: { "200": { description: texto con el challenge }, "403": { description: bot apagado o token inválido }, "503": { description: faltan variables de entorno RESTAURANTE_WA_META_* } }
+    post:
+      summary: Mensajes entrantes de WhatsApp para el bot de pedidos. La firma del proveedor es la autenticación (Meta X-Hub-Signature-256; hub propio x-hub-signature). Mensajes repetidos no se procesan dos veces.
+      parameters: [{ name: sucursal, in: query, schema: { type: string } }]
+      responses: { "200": { description: procesado }, "401": { description: firma inválida }, "403": { description: bot apagado o sin proveedor }, "503": { description: proveedor sin configurar } }
+  /public/agregadores/{proveedor}/webhook:
+    post:
+      summary: Pedidos de Rappi, Uber Eats o DiDi Food (proveedor = rappi | uber_eats | didi). Se autentica con la firma del agregador; el pedido entra como pedido público de canal rappi/uber_eats/didi.
+      parameters: [{ name: proveedor, in: path, required: true, schema: { type: string, enum: [rappi, uber_eats, didi] } }, { name: cuenta, in: query, schema: { type: string } }]
+      responses: { "200": { description: ignorado, duplicado o con platillos sin relacionar }, "201": { description: pedido creado }, "401": { description: firma inválida }, "403": { description: agregadores apagados o cuenta inactiva }, "502": { description: no se pudo leer el pedido (el agregador reintenta) }, "503": { description: faltan variables de entorno de la cuenta } }

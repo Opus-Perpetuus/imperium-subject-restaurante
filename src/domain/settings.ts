@@ -51,6 +51,9 @@ export const SETTINGS_SPEC = {
   api_publica_activa: { group: "pedidos_publicos", label: "API pública de pedidos", kind: "bool", default: false },
   api_limite_por_minuto: { group: "pedidos_publicos", label: "Límite de peticiones por minuto y llave", kind: "int", default: 60, min: 1, max: 6000 },
   webhooks_permitir_privados: { group: "pedidos_publicos", label: "Permitir webhooks a redes privadas (solo pruebas)", kind: "bool", default: false },
+  whatsapp_bot_activo: { group: "integraciones", label: "Bot de WhatsApp para tomar pedidos", kind: "bool", default: false },
+  whatsapp_bot_bienvenida: { group: "integraciones", label: "Saludo del bot de WhatsApp", kind: "text", default: "" },
+  agregadores_activos: { group: "integraciones", label: "Recibir pedidos de Rappi, Uber Eats y DiDi Food", kind: "bool", default: false },
   whatsapp_proveedor: { group: "integraciones", label: "Proveedor de WhatsApp", kind: "enum", options: ["ninguno", "meta_cloud", "hub_propio"], default: "ninguno" },
 } as const satisfies Record<string, SettingSpec>;
 

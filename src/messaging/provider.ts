@@ -1,10 +1,12 @@
 import { hmac_hex, safe_equal } from "../domain/crypto.ts";
+import { MetaCloudProvider } from "./meta-cloud.ts";
+import { HubProvider } from "./hub.ts";
 
 /**
  * Contrato `MessagingProvider` (plan §16): WhatsApp con proveedor intercambiable.
  * Los endpoints públicos de pedidos NO dependen de él (reciben pedidos neutros con `canal`).
- * En esta entrega solo existe el contrato, un adaptador falso y las pruebas de contrato;
- * los adaptadores reales `meta_cloud` y `hub_propio` son trabajo futuro.
+ * Adaptadores: `meta_cloud` (API Cloud de Meta), `hub_propio` (hub HTTP propio) y uno falso para pruebas.
+ * Ninguno trae credenciales: se leen del entorno.
  *
  * Riesgo: las sesiones no oficiales (hub propio / Baileys / whatsapp-web) pueden violar los
  * términos de WhatsApp y llevar al bloqueo temporal o permanente del número. Por eso
@@ -35,13 +37,12 @@ export interface MessagingProvider {
   parse_incoming(payload: unknown): IncomingMessage | null;
   /** `true` solo si la petición viene firmada correctamente por el proveedor. */
   verify_webhook(req: WebhookRequestLike): boolean;
+  /** Si el proveedor agrupa varios mensajes en una petición (Meta lo hace), todos; si no, se usa `parse_incoming`. */
+  parse_incoming_all?(payload: unknown): IncomingMessage[];
 }
 
-export class ProviderNotImplementedError extends Error {
-  constructor(public proveedor: string) {
-    super(`El proveedor de WhatsApp «${proveedor}» aún no tiene adaptador (solo contrato y adaptador falso).`);
-  }
-}
+export { order_status_text } from "./text.ts";
+
 
 /** Adaptador falso de pruebas: guarda lo que «envía» y firma con HMAC-SHA256 en `x-fake-signature`. */
 export class FakeMessagingProvider implements MessagingProvider {
@@ -90,10 +91,27 @@ export function set_messaging_provider(p: MessagingProvider | null): void {
   override = p;
 }
 
-/** Elige el adaptador según el ajuste `whatsapp_proveedor`. `ninguno` → `null`. */
-export function get_messaging_provider(proveedor: string): MessagingProvider | null {
+/** Faltan variables de entorno del proveedor (nunca se guardan claves en el código ni en la base). */
+export class ProviderNotConfiguredError extends Error {
+  constructor(
+    public proveedor: string,
+    public faltantes: string[],
+  ) {
+    super(`El proveedor de WhatsApp «${proveedor}» no está configurado; faltan las variables de entorno: ${faltantes.join(", ")}`);
+  }
+}
+
+export type EnvLike = Record<string, string | undefined>;
+
+/**
+ * Elige el adaptador según el ajuste `whatsapp_proveedor`. `ninguno` → `null`.
+ * Los adaptadores reales leen sus credenciales del entorno (`RESTAURANTE_WA_*`); sin ellas lanzan
+ * `ProviderNotConfiguredError`.
+ */
+export function get_messaging_provider(proveedor: string, env: EnvLike = process.env): MessagingProvider | null {
   if (override) return override;
   if (proveedor === "ninguno") return null;
-  if (proveedor === "meta_cloud" || proveedor === "hub_propio") throw new ProviderNotImplementedError(proveedor);
+  if (proveedor === "meta_cloud") return MetaCloudProvider.from_env(env);
+  if (proveedor === "hub_propio") return HubProvider.from_env(env);
   throw new Error(`Proveedor de WhatsApp desconocido: ${proveedor}`);
 }

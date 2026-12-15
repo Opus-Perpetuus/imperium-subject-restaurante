@@ -11,13 +11,14 @@ import {
   recompute_check,
   set_account_state,
 } from "./checks.ts";
-import { CANALES, ESTADOS_ENTREGA, type Canal } from "./constants.ts";
+import { CANALES, CANALES_AGREGADOR, ESTADOS_ENTREGA, type Canal } from "./constants.ts";
 import { random_token, sha256_hex } from "./crypto.ts";
 import { rule_error } from "./errors.ts";
 import { load_menu, station_for, type MenuItem } from "./menu.ts";
 import { verify_qr_token, type QrPayload } from "./qr.ts";
 import { effective_settings, type Settings } from "./settings.ts";
 import { emit_event } from "./webhooks.ts";
+import { notify_order } from "../messaging/notify.ts";
 
 /** Pedidos por QR, autoservicio, para llevar y a domicilio (plan §15). */
 
@@ -80,17 +81,23 @@ function flag_for(settings: Settings, tipo: Resolved["tipo"], canal: Canal): boo
   return settings.domicilio_activo === true;
 }
 
+/** Los pedidos de agregadores llegan por su cuenta activa, no por los modos del restaurante. */
+function internal_mode_ok(internal: boolean, canal: Canal): boolean {
+  return internal && (CANALES_AGREGADOR as readonly string[]).includes(canal);
+}
+
 async function resolve_request(
   data: KirletDataClient,
   body: PublicOrderBody,
   api_branch: string | null,
+  internal = false,
 ): Promise<{ resolved: Resolved; settings: Settings }> {
   let qr: Resolved["qr"] = null;
   if (body.qr_token) qr = await verify_qr_token(data, String(body.qr_token));
   if (api_branch === null && !qr) throw rule_error("qr_requerido", "Se necesita el código QR del restaurante", 401);
   const branch_id = qr ? qr.b : (api_branch ?? "") || text(body.sucursal, 80, "sucursal");
   const settings = await effective_settings(data, branch_id);
-  if (api_branch !== null && settings.api_publica_activa !== true) {
+  if (api_branch !== null && !internal && settings.api_publica_activa !== true) {
     throw rule_error("api_apagada", "La API pública de pedidos no está activada", 403);
   }
   let tipo: Resolved["tipo"];
@@ -114,9 +121,13 @@ async function resolve_request(
       throw rule_error("tipo_invalido", "Con llave de API el tipo es para_llevar o delivery (mesa solo con el QR de la mesa)", 422);
     }
     tipo = t;
-    canal = (CANALES as readonly string[]).includes(String(body.canal)) && body.canal !== "qr" && body.canal !== "autoservicio" ? (body.canal as Canal) : "api";
+    const pedido = String(body.canal);
+    const known = (CANALES as readonly string[]).includes(pedido);
+    const reservado = pedido === "qr" || pedido === "autoservicio" || (CANALES_AGREGADOR as readonly string[]).includes(pedido);
+    // Los conectores internos (bot de WhatsApp, agregadores) fijan su canal; la API pública no puede hacerse pasar por ellos.
+    canal = (internal ? known && pedido !== "qr" && pedido !== "autoservicio" : known && !reservado) ? (pedido as Canal) : "api";
   }
-  if (!flag_for(settings, tipo, canal)) {
+  if (!internal_mode_ok(internal, canal) && !flag_for(settings, tipo, canal)) {
     throw rule_error("modo_apagado", "Este tipo de pedido no está activado en el negocio", 403);
   }
   return { resolved: { tipo, canal, branch_id, table_id, qr }, settings };
@@ -172,11 +183,11 @@ export type CreateResult = { status: number; body: Record<string, unknown> };
 
 export async function create_public_order(
   data: KirletDataClient,
-  input: { body: PublicOrderBody; api_key_id: string | null; api_branch: string | null; idempotency_key?: string | null },
+  input: { body: PublicOrderBody; api_key_id: string | null; api_branch: string | null; idempotency_key?: string | null; internal?: boolean },
 ): Promise<CreateResult> {
-  const { resolved, settings } = await resolve_request(data, input.body, input.api_branch);
+  const { resolved, settings } = await resolve_request(data, input.body, input.api_branch, input.internal === true);
   const clean = validate_body(input.body, resolved.tipo);
-  const scope = input.api_key_id ?? `qr:${sha256_hex(String(input.body.qr_token ?? "")).slice(0, 24)}`;
+  const scope = input.api_key_id ?? (input.internal ? `interno:${resolved.canal}` : `qr:${sha256_hex(String(input.body.qr_token ?? "")).slice(0, 24)}`);
   const idem = input.idempotency_key?.trim() || null;
   if (idem && idem.length > 128) throw rule_error("idempotencia_invalida", "Idempotency-Key pasa de 128 caracteres", 400);
   const request_hash = sha256_hex(canonical({ ...clean, tipo: resolved.tipo, canal: resolved.canal, branch: resolved.branch_id, mesa: resolved.table_id }));
@@ -340,6 +351,7 @@ export async function accept_public_order(data: KirletDataClient, actor: string,
   const saved = (await data.update("rest_public_order", { id }, { revision: "aceptado", revisado_por: actor, revisado_en: ts, updated_at: ts })) ?? order;
   await audit(data, { check_id: String(check.id), accion: "aceptar_pedido", usuario: actor, despues: { folio: order.folio } });
   await emit_event(data, String(order.branch_id ?? ""), "pedido.aceptado", saved);
+  await notify_order(data, saved, "aceptado");
   return saved;
 }
 
@@ -358,6 +370,7 @@ export async function reject_public_order(data: KirletDataClient, actor: string,
     (await data.update("rest_public_order", { id }, { revision: "rechazado", motivo_rechazo: motivo.trim(), revisado_por: actor, revisado_en: ts, updated_at: ts })) ?? order;
   await audit(data, { check_id: String(check.id), accion: "rechazar_pedido", usuario: actor, motivo: motivo.trim(), despues: { folio: order.folio } });
   await emit_event(data, String(order.branch_id ?? ""), "pedido.rechazado", saved, { motivo: motivo.trim() });
+  await notify_order(data, saved, "rechazado", motivo.trim());
   return saved;
 }
 
@@ -382,6 +395,7 @@ export async function set_delivery_state(data: KirletDataClient, actor: string, 
     await audit(data, { check_id: String(order.check_id), accion: "entrega", usuario: actor, antes: { estado_entrega: order.estado_entrega }, despues: { estado_entrega: estado } });
   }
   await emit_event(data, String(order.branch_id ?? ""), "pedido.estado", saved);
+  await notify_order(data, saved, "estado");
   return saved;
 }
 

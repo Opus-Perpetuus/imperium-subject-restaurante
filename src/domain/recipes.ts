@@ -107,6 +107,12 @@ let sink: StockSink | null = null;
 export function set_stock_sink(fn: StockSink | null): void {
   sink = fn;
 }
+/** Salida de un insumo hacia Almacén. `false` si no hay destino conectado (queda pendiente). Lanza si Almacén falla. */
+export async function stock_out(m: Parameters<StockSink>[0]): Promise<boolean> {
+  if (!sink) return false;
+  await sink(m);
+  return true;
+}
 
 async function deliver(data: KirletDataClient, folio: string, row: DomainRow): Promise<DomainRow> {
   if (!sink) return row;

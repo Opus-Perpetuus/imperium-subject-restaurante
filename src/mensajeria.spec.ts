@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { messaging_provider_contract } from "./messaging/contract.ts";
-import { FakeMessagingProvider, ProviderNotImplementedError, get_messaging_provider, set_messaging_provider } from "./messaging/provider.ts";
+import { FakeMessagingProvider, ProviderNotConfiguredError, get_messaging_provider, set_messaging_provider } from "./messaging/provider.ts";
 import { defaults } from "./domain/settings.ts";
 
 describe("MessagingProvider (contrato de WhatsApp intercambiable)", () => {
@@ -15,12 +15,17 @@ describe("MessagingProvider (contrato de WhatsApp intercambiable)", () => {
     };
   });
 
-  test("el ajuste whatsapp_proveedor elige el adaptador; los reales aún no existen", () => {
+  test("el ajuste whatsapp_proveedor elige el adaptador; los reales piden sus variables de entorno", () => {
     set_messaging_provider(null);
     expect(defaults().whatsapp_proveedor).toBe("ninguno");
     expect(get_messaging_provider("ninguno")).toBeNull();
-    expect(() => get_messaging_provider("meta_cloud")).toThrow(ProviderNotImplementedError);
-    expect(() => get_messaging_provider("hub_propio")).toThrow(ProviderNotImplementedError);
+    expect(() => get_messaging_provider("meta_cloud", {})).toThrow(ProviderNotConfiguredError);
+    expect(() => get_messaging_provider("hub_propio", {})).toThrow(ProviderNotConfiguredError);
+    try {
+      get_messaging_provider("meta_cloud", {});
+    } catch (e) {
+      expect((e as ProviderNotConfiguredError).faltantes).toContain("RESTAURANTE_WA_META_TOKEN");
+    }
     expect(() => get_messaging_provider("otro")).toThrow();
     const fake = new FakeMessagingProvider();
     set_messaging_provider(fake);

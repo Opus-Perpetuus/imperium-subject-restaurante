@@ -5,7 +5,7 @@ cuenta y de servicio, una comanda única por cuenta (borrador → confirmar),
 varios meseros por cuenta, cambio de mesa y unir cuentas, bitácora, estados y
 ajustes configurables, pedidos públicos (QR en mesa, autoservicio, para llevar
 y a domicilio), bandeja de pedidos entrantes, API pública con llaves,
-idempotencia y webhooks firmados, y contrato `MessagingProvider` (WhatsApp).
+idempotencia y webhooks firmados, contrato `MessagingProvider` (WhatsApp) con bot de pedidos y adaptadores Meta Cloud y hub propio, mermas, inventario teórico vs físico, importación de menú desde Excel/CSV/Abacre y conectores de Rappi, Uber Eats y DiDi Food.
 
 ## Sub-features
 
@@ -36,6 +36,11 @@ La app hace la acción de `reservas`. Escribe: sí (datos de prueba con purga au
 La app hace la acción de `lealtad`. Escribe: sí (datos de prueba con purga automática).
 La app hace la acción de `menu-sucursal`. Escribe: sí (datos de prueba con purga automática).
 La app hace la acción de `consolidado`. Escribe: no.
+La app hace la acción de `mermas`. Escribe: sí (datos de prueba con purga automática).
+La app hace la acción de `inventario-teorico`. Escribe: sí (datos de prueba con purga automática).
+La app hace la acción de `importar-menu`. Escribe: sí (datos de prueba con purga automática).
+La app hace la acción de `bot-whatsapp`. Escribe: sí (datos de prueba con purga automática).
+La app hace la acción de `agregadores`. Escribe: sí (datos de prueba con purga automática).
 
 - `salud` deja un resultado observable: `GET /health` 200 con `status: "ok"`, `ready: true`, `service: "subject-restaurante"`.
 - `manifiesto` deja un resultado observable: `GET /manifest` 200 con `technicalId: "subject-restaurante"`, `public` (páginas y API anónimas) y `menu[0].id` del menú raíz.
@@ -64,6 +69,11 @@ La app hace la acción de `consolidado`. Escribe: no.
 - `lealtad` deja un resultado observable: con `lealtad_activa`, `POST /rest-customer/registrar`, `POST /rest-customer/cuenta/:check_id`, pagar con forma `puntos`; `GET /rest-customer/:id/lealtad` (saldo, nivel Bronce/Plata/Oro, movimientos) y `/frecuentes`; página «Clientes frecuentes».
 - `menu-sucursal` deja un resultado observable: `POST /rest-branch`, `PUT /rest-branch/:id/precios` (precio o `disponible`), `GET /rest-branch/:id/menu` (central contra sucursal), `POST /rest-branch/:id/copiar-menu`; el menú táctil, el QR y la API pública usan el precio de la sucursal.
 - `consolidado` deja un resultado observable: `GET /rest-cobro/reportes/consolidado` 200 con `filas` por sucursal y `total` (ventas, costo, utilidad, propinas, cuenta promedio, formas de pago); página «Consolidado de sucursales».
+- `mermas` deja un resultado observable: `POST /rest-merma` 201 con folio `MER-…`, costo y salida a Almacén (`aplicado`, o `pendiente`/`error` y `POST /rest-merma/reintentar`); con `es_platillo` se expande a los insumos de la receta; `GET /rest-merma/resumen` agrupa por motivo e insumo.
+- `inventario-teorico` deja un resultado observable: `GET /rest-inventario/teorico` (base + entradas − consumo de recetas − mermas) y un conteo (`POST /rest-inventario/conteos`, `PUT …/lineas`, `POST …/cerrar`) que deja `diferencia` y valor faltante/sobrante por insumo; ciego mientras está abierto.
+- `importar-menu` deja un resultado observable: `POST /rest-importar/previsualizar` 201 (xlsx en `contenido_base64`, o CSV de Excel/Abacre en `contenido`) con `resumen` y renglones `nuevo`/`actualizar`/`omitido`/`error` sin escribir en Almacén; `POST /rest-importar/:id/aplicar` manda a Almacén y se puede repetir.
+- `bot-whatsapp` deja un resultado observable: con `whatsapp_bot_activo` y proveedor configurado, `POST /public/whatsapp/webhook` firmado responde 200 y el bot conversa (menú → carrito → confirmar → pedido público de canal `whatsapp`); firma mala 401; avisos de aceptado/listo/rechazado al cliente.
+- `agregadores` deja un resultado observable: `POST /public/agregadores/{rappi|uber_eats|didi}/webhook?cuenta=` firmado crea un pedido público de canal del agregador y lo acepta; `GET /rest-agregador/estado` dice qué variables de entorno faltan (nunca valores).
 
 ### Archivos y contratos
 
@@ -78,7 +88,10 @@ La app hace la acción de `consolidado`. Escribe: no.
 - `src/domain/lealtad.ts`, `propinas.ts`, `utilidad.ts`, `reservas.ts`, `sucursales.ts`, `src/modules/fase23.defs.ts` y `src/tables.fase23.ts` — fases 2 y 3: CFDI en un clic (`factura.ts`), reparto de propinas, utilidad, reservas con lista de espera, lealtad y multi-sucursal (`src/fase23.spec.ts`).
 - `src/domain/` — estados, ajustes, cuentas, QR, llaves, menú, pedidos públicos, webhooks.
 - `src/modules/*.defs.ts` y `src/modules/<recurso>/<recurso>.routes.ts` — rutas.
-- `src/messaging/` — contrato `MessagingProvider` y adaptador falso.
+- `src/domain/mermas.ts`, `inventario.ts`, `importar.ts`, `xlsx.ts`, `tabular.ts` y `src/modules/fase2.defs.ts` — mermas, inventario teórico vs físico e importación (`src/mermas.spec.ts`, `src/inventario.spec.ts`, `src/importar.spec.ts`).
+- `src/messaging/` — contrato `MessagingProvider`, adaptador falso, `meta-cloud.ts` y `hub.ts` (credenciales solo de `RESTAURANTE_WA_*`), `bot.ts` (conversación), `webhook.ts` y `notify.ts` (avisos al cliente); rutas en `src/modules/fase3.defs.ts` (`src/whatsapp.spec.ts`).
+- `src/aggregators/` — `contract.ts` y un adaptador por agregador (`rappi.ts`, `uber-eats.ts`, `didi.ts`), `service.ts` (pedido, mapa de platillos, avisos de estado); credenciales solo de `RESTAURANTE_<PROVEEDOR>_*` (`src/agregadores.spec.ts`).
+- `src/tables.integraciones.ts` — tablas de mermas, inventario, importación, bot de WhatsApp y agregadores (`src/tables.fase23.ts` es de clientes, propinas y reservas).
 - `docs/openapi.yaml` — contrato de la API pública.
 
 ### Mapa
@@ -112,6 +125,11 @@ La app hace la acción de `consolidado`. Escribe: no.
 | `subject-restaurante.menu-sucursal` | `PUT /rest-branch/:id/precios` | admin | dar de alta sucursales, fijar precio o apagar un platillo, copiar el menú a otras sucursales y abrir `GET /rest-comanda/menu?branch_id=` | la sucursal ve su precio; las demás conservan el central | sí | sin receta |
 | `subject-restaurante.consolidado` | `GET /rest-cobro/reportes/consolidado` | admin | abrir `/m/subject-restaurante/consolidado` | una fila por sucursal con ventas, costo, utilidad, propinas y cuenta promedio, más el total de la cadena | no | sin receta |
 | `subject-restaurante.factura-cliente` | `POST /rest-cobro/:id/facturar` | admin | asignar cliente con RFC y facturar la cuenta pagada | documento CFDI 4.0 en Facturación; no duplica | sí | sin receta |
+| `subject-restaurante.mermas` | `POST /rest-merma` | ninguno | registrar una merma de insumo y otra de platillo con receta | folio MER, costo, salida a Almacén; resumen por motivo | sí | sin receta |
+| `subject-restaurante.inventario-teorico` | `POST /rest-inventario/conteos/:id/cerrar` | ninguno | dar entrada, vender con receta, mermar, contar y cerrar | diferencia físico − teórico y valor en pesos | sí | sin receta |
+| `subject-restaurante.importar-menu` | `POST /rest-importar/previsualizar` | ninguno | subir un .xlsx o CSV de Abacre, revisar y aplicar | resumen nuevos/actualizar/errores; productos en Almacén | sí | sin receta |
+| `subject-restaurante.bot-whatsapp` | `POST /public/whatsapp/webhook` | ninguno | activar el bot, mandar mensajes firmados hasta confirmar | pedido público de canal whatsapp en la bandeja | sí | sin receta |
+| `subject-restaurante.agregadores` | `POST /public/agregadores/rappi/webhook` | ninguno | crear la cuenta, mandar un pedido firmado de Rappi | pedido de canal rappi aceptado; estado de credenciales | sí | sin receta |
 
 Base QA y rol semilla para recetas que muten: sin definir; las pruebas automáticas (`bun test`) corren contra el cliente de datos en memoria.
 

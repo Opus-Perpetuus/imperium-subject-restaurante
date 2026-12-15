@@ -247,6 +247,46 @@
       "label": "Editar Webhooks"
     },
     {
+      "id": "subject.restaurante.rest-merma.read",
+      "label": "Ver mermas"
+    },
+    {
+      "id": "subject.restaurante.rest-merma.write",
+      "label": "Registrar mermas"
+    },
+    {
+      "id": "subject.restaurante.rest-inventario.read",
+      "label": "Ver inventario y conteos"
+    },
+    {
+      "id": "subject.restaurante.rest-inventario.write",
+      "label": "Registrar entradas y conteos"
+    },
+    {
+      "id": "subject.restaurante.rest-importar.read",
+      "label": "Ver importaciones"
+    },
+    {
+      "id": "subject.restaurante.rest-importar.write",
+      "label": "Importar menú y productos"
+    },
+    {
+      "id": "subject.restaurante.rest-whatsapp.read",
+      "label": "Ver conversaciones del bot"
+    },
+    {
+      "id": "subject.restaurante.rest-whatsapp.write",
+      "label": "Atender conversaciones del bot"
+    },
+    {
+      "id": "subject.restaurante.rest-agregador.read",
+      "label": "Ver cuentas y pedidos de agregadores"
+    },
+    {
+      "id": "subject.restaurante.rest-agregador.write",
+      "label": "Configurar agregadores"
+    },
+    {
       "id": "subject.restaurante.public.read",
       "label": "Ver pedidos públicos"
     },
@@ -729,6 +769,21 @@
     ],
     "api": [
       {
+        "pathPrefix": "/public/whatsapp/webhook",
+        "access": "anonymous",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "pathPrefix": "/public/agregadores",
+        "access": "anonymous",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
         "pathPrefix": "/public/menu",
         "access": "anonymous",
         "methods": [
@@ -782,6 +837,11 @@
     "rest-qr-token": "rest-qr-token",
     "rest-api-key": "rest-api-key",
     "rest-webhook": "rest-webhook",
+    "rest-merma": "rest-merma",
+    "rest-inventario": "rest-inventario",
+    "rest-importar": "rest-importar",
+    "rest-whatsapp": "rest-whatsapp",
+    "rest-agregador": "rest-agregador",
     "public": "public"
   },
   "dependsOn": [

@@ -19,6 +19,7 @@ import { effective_settings } from "../domain/settings.ts";
 import { register_webhook, attempt_delivery } from "../domain/webhooks.ts";
 import { rest_api_key_tables, rest_public_order_tables, rest_qr_tables, rest_webhook_tables } from "../tables.ts";
 import { API, SLUG, SUBJECT_ID, crud_module, opt } from "./helpers.kit.ts";
+import { integration_public_routes } from "./fase3.defs.ts";
 
 void _API;
 
@@ -58,7 +59,7 @@ function group_menu(items: Awaited<ReturnType<typeof load_menu>>) {
   }));
 }
 
-const public_routes = define_routes({
+const public_routes = [...integration_public_routes, ...define_routes({
   // Menú público: con llave de API (scope menu:read) o con el token de un QR vigente.
   "GET /public/menu": {
     public_access: "anonymous",
@@ -139,7 +140,7 @@ const public_routes = define_routes({
       return ctx.created({ id: row.id, url: row.url, eventos: row.eventos, secret, aviso: "Guarda el secreto: no se vuelve a mostrar." });
     },
   },
-});
+})];
 
 /** Página pública del menú (QR de la mesa): platillos con cantidad y datos de contacto. */
 export const MENU_PAGE = {
