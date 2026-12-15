@@ -154,7 +154,7 @@ export const rest_modifier_tables: KirletTableDecl[] = [
 ];
 
 export const rest_station_tables: KirletTableDecl[] = [
-  table("rest_station", [T("branch_id"), T("name", true), T("printer"), B("pantalla", false), I("orden", 0), B("is_active", true), ...AUTHOR]),
+  table("rest_station", [T("branch_id"), T("name", true), T("printer"), T("printer_perfil"), I("printer_columnas", 0), B("pantalla", false), I("orden", 0), B("is_active", true), ...AUTHOR]),
   table("rest_category_station", [T("branch_id"), T("category"), T("product_id"), T("station_id", true), ...AUTHOR], [
     { name: "idx_rest_category_station_cat", columns: ["category"] },
   ]),
@@ -183,9 +183,31 @@ export const rest_recipe_tables: KirletTableDecl[] = [
   table("rest_recipe", [T("product_id", true), T("name"), N("rendimiento"), B("is_active", true), ...AUTHOR], [
     { name: "uq_rest_recipe_product", columns: ["product_id"], unique: true },
   ]),
-  table("rest_recipe_line", [T("recipe_id", true), T("insumo_product_id", true), T("insumo_name"), N("cantidad"), T("unidad"), ...AUTHOR], [
+  table("rest_recipe_line", [T("recipe_id", true), T("insumo_product_id", true), T("insumo_name"), N("cantidad"), T("unidad"), I("costo_unitario_cents", 0), N("merma_pct"), ...AUTHOR], [
     { name: "idx_rest_recipe_line_recipe", columns: ["recipe_id"] },
   ]),
+  // Descuento de insumos por cuenta cobrada: uno por cuenta e insumo (idempotente).
+  table(
+    "rest_recipe_consumption",
+    [T("check_id", true), T("insumo_product_id", true), T("insumo_name"), N("cantidad"), T("unidad"), I("costo_cents", 0), { ...T("estado", true), default: "pendiente" }, T("aplicado_en"), T("error"), ...AUTHOR],
+    [
+      { name: "uq_rest_recipe_consumption", columns: ["check_id", "insumo_product_id"], unique: true },
+      { name: "idx_rest_recipe_consumption_estado", columns: ["estado"] },
+    ],
+  ),
+];
+
+// ── Modo sin conexión: operaciones recibidas de un dispositivo (idempotentes por op_id) ──
+
+export const rest_offline_tables: KirletTableDecl[] = [
+  table(
+    "rest_offline_op",
+    [T("op_id", true), T("device_id", true), T("folio_local"), T("tipo", true), J("payload"), J("resultado"), { ...T("estado", true), default: "aplicada" }, T("hecho_en"), T("aplicado_en"), ...AUTHOR],
+    [
+      { name: "uq_rest_offline_op", columns: ["device_id", "op_id"], unique: true },
+      { name: "idx_rest_offline_op_estado", columns: ["estado"] },
+    ],
+  ),
 ];
 
 // ── Pedidos públicos (plan §15) ────────────────────────────────────────────────

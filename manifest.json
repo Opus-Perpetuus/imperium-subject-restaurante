@@ -63,6 +63,22 @@
       "label": "Imprimir y atender comandas"
     },
     {
+      "id": "subject.restaurante.rest-impresion.read",
+      "label": "Ver plantillas de impresión"
+    },
+    {
+      "id": "subject.restaurante.rest-impresion.write",
+      "label": "Imprimir documentos"
+    },
+    {
+      "id": "subject.restaurante.rest-offline.read",
+      "label": "Ver copia local y errores de sincronización"
+    },
+    {
+      "id": "subject.restaurante.rest-offline.write",
+      "label": "Sincronizar operaciones sin conexión"
+    },
+    {
       "id": "subject.restaurante.rest-modifier-group.read",
       "label": "Ver Modificadores"
     },
@@ -518,6 +534,8 @@
     "rest-public-order": "rest-public-order",
     "rest-check-line": "rest-check-line",
     "rest-comanda": "rest-comanda",
+    "rest-impresion": "rest-impresion",
+    "rest-offline": "rest-offline",
     "rest-modifier-group": "rest-modifier-group",
     "rest-modifier": "rest-modifier",
     "rest-station": "rest-station",

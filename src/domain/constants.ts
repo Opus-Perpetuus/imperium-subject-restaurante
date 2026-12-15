@@ -58,6 +58,8 @@ export const ACCIONES_BITACORA = [
   "aceptar_pedido",
   "rechazar_pedido",
   "entrega",
+  "consumo",
+  "offline",
 ] as const;
 export type AccionBitacora = (typeof ACCIONES_BITACORA)[number];
 

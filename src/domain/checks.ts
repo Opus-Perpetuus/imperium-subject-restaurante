@@ -3,6 +3,7 @@ import { new_id, now_iso } from "@opus-perpetuus/imperium-core-kit";
 import { audit } from "./audit.ts";
 import { CUENTA_ABIERTA, type TipoCuenta, TIPOS_CUENTA } from "./constants.ts";
 import { rule_error } from "./errors.ts";
+import { apply_consumption } from "./recipes.ts";
 import { effective_settings } from "./settings.ts";
 import { derive_service_state, status_of, status_view_map } from "./statuses.ts";
 
@@ -546,6 +547,8 @@ export async function set_account_state(
       updated_at: ts,
     })) ?? check;
   if (terminal) await close_history(data, check_id, ts);
+  // Al cobrar, las recetas descuentan insumos (si el ajuste está activo). Un fallo de Almacén no tumba el cobro.
+  if (estado === "pagada") await apply_consumption(data, actor, check_id).catch(() => []);
   await sync_table(data, check.table_id ? String(check.table_id) : null);
   await audit(data, {
     check_id,

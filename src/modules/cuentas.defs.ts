@@ -17,6 +17,7 @@ import {
   table_history,
   update_line,
 } from "../domain/checks.ts";
+import { apply_consumption, compute_consumption, recipe_view, retry_consumption, save_recipe, type RecipeInput } from "../domain/recipes.ts";
 import { status_of, status_view_map } from "../domain/statuses.ts";
 import { rest_check_tables, rest_line_tables, rest_audit_tables, rest_modifier_tables, rest_payment_tables, rest_print_log_tables, rest_recipe_tables, rest_station_tables } from "../tables.ts";
 import { API, SLUG, SUBJECT_ID, crud_module, opt, readonly_routes } from "./helpers.kit.ts";
@@ -319,8 +320,30 @@ export const payment_module = crud_module({
   ],
 });
 
+const recipe_routes = define_routes({
+  "PUT /rest-recipe/platillo/:product_id": async (ctx) => {
+    const b = await ctx.body<Omit<RecipeInput, "product_id">>();
+    return { data: await save_recipe(ctx.data, ctx.actor, { ...b, product_id: ctx.params.product_id!, lineas: b.lineas ?? [] }) };
+  },
+  "GET /rest-recipe/platillo/:product_id": async (ctx) => {
+    const r = await ctx.data.findOne("rest_recipe", { product_id: ctx.params.product_id! });
+    if (!r) return ctx.json({ error: "receta_no_encontrada", message: "El platillo no tiene receta" }, 404);
+    const price = Number(ctx.query.get("precio_cents"));
+    return { data: await recipe_view(ctx.data, String(r.id), Number.isFinite(price) && price > 0 ? price : undefined) };
+  },
+  "GET /rest-recipe/cuenta/:check_id/consumo": async (ctx) => ({ data: await compute_consumption(ctx.data, ctx.params.check_id!) }),
+  "GET /rest-recipe/consumos": async (ctx) => {
+    const estado = ctx.query.get("estado");
+    const rows = (await ctx.data.findMany("rest_recipe_consumption", { limit: 5000 })).filter((r) => !estado || r.estado === estado);
+    return { data: rows, total_elementos: rows.length };
+  },
+  "POST /rest-recipe/cuenta/:check_id/descontar": async (ctx) => ({ data: await apply_consumption(ctx.data, ctx.actor, ctx.params.check_id!) }),
+  "POST /rest-recipe/consumos/reintentar": async (ctx) => ({ data: await retry_consumption(ctx.data) }),
+});
+
 export const recipe_module = crud_module({
   resource: "rest-recipe",
+  routes: recipe_routes,
   table: rest_recipe_tables[0]!,
   tables: rest_recipe_tables,
   singular: "Receta",

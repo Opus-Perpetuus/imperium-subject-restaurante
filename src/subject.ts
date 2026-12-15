@@ -20,6 +20,8 @@ import { qr_module } from "./modules/rest-qr-token/rest-qr-token.routes.ts";
 import { api_key_module } from "./modules/rest-api-key/rest-api-key.routes.ts";
 import { webhook_module } from "./modules/rest-webhook/rest-webhook.routes.ts";
 import { public_module } from "./modules/public/public.routes.ts";
+import { impresion_module } from "./modules/rest-impresion/rest-impresion.routes.ts";
+import { offline_module } from "./modules/rest-offline/rest-offline.routes.ts";
 import { comanda_module } from "./modules/rest-comanda/rest-comanda.routes.ts";
 import { seed_demo } from "./seed.ts";
 import { retry_due_deliveries } from "./domain/webhooks.ts";
@@ -32,7 +34,8 @@ export const SUBJECT = define_subject({
   compat: { nox: ">=13.83.0", kit: "^13.0.0" },
   requires: { core: "13.83.0", front: "13.83.0" },
   // 1: modelo completo (§8) + pedidos públicos, QR, llaves y webhooks (§15).
-  schema_version: 1,
+  // 2: recetas con costo/merma y consumo por cuenta, operaciones sin conexión, perfil de impresora por estación.
+  schema_version: 2,
   // Los platillos son los productos de Almacén; el cobro y el corte reutilizan RH y Configuración.
   dependsOn: ["subject-almacen", "subject-rh"],
   // Solo `restaurante.menu-publico` se publica (pedido por QR); el resto es del personal.
@@ -45,6 +48,8 @@ export const SUBJECT = define_subject({
     inbox_module,
     line_module,
     comanda_module,
+    impresion_module,
+    offline_module,
     modifier_group_module,
     modifier_module,
     station_module,

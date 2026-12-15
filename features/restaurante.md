@@ -17,6 +17,9 @@ La app hace la acción de `pedido-qr`. Escribe: sí (datos de prueba con purga a
 La app hace la acción de `menu-tactil`. Escribe: no.
 La app hace la acción de `imprimir-comanda`. Escribe: sí (datos de prueba con purga automática).
 La app hace la acción de `kds`. Escribe: no.
+La app hace la acción de `imprimir-documentos`. Escribe: sí (datos de prueba con purga automática).
+La app hace la acción de `receta-descuento`. Escribe: sí (datos de prueba con purga automática).
+La app hace la acción de `sincronizar-offline`. Escribe: sí (datos de prueba con purga automática).
 
 - `salud` deja un resultado observable: `GET /health` 200 con `status: "ok"`, `ready: true`, `service: "subject-restaurante"`.
 - `manifiesto` deja un resultado observable: `GET /manifest` 200 con `technicalId: "subject-restaurante"`, `public` (páginas y API anónimas) y `menu[0].id` del menú raíz.
@@ -26,12 +29,18 @@ La app hace la acción de `kds`. Escribe: no.
 - `menu-tactil` deja un resultado observable: `GET /rest-comanda/menu` 200 con categorías (`nombre`, `color`, `imagen`, `platillos`); la página «Tomar pedido» las pinta por categoría.
 - `imprimir-comanda` deja un resultado observable: `POST /rest-comanda/:id/imprimir` 200 con `lineas[].marca` NUEVO, CAMBIO o CANCELADO desde la última impresión de esa estación y un renglón en `/rest-print-log`; confirmar (`POST /rest-check/:id/confirm`) nunca imprime.
 - `kds` deja un resultado observable: `GET /rest-comanda/kds?station_id=` 200 con las líneas confirmadas (`estado_linea`, `aviso` CAMBIO/CANCELADO, `minutos`); vacío si `cocina_usa_sistema` es `papel`.
+- `imprimir-documentos` deja un resultado observable: `POST /rest-impresion/:id/imprimir` 200 con `texto`, `bytes_base64` (ESC/POS o Star Line Mode según `perfil`: ajuste `impresora_perfil` o el de la estación) para orden de cocina (sin precios), precuenta, ticket de venta (cuenta pagada) y comprobante CFDI (con `cfdi.uuid`); renglón en `/rest-print-log`; `GET /rest-impresion/:id/vista-previa` no escribe.
+- `receta-descuento` deja un resultado observable: `PUT /rest-recipe/platillo/:product_id` 200 con `costo_porcion_cents`; con `recetas_descuentan` activo, pasar la cuenta a `pagada` deja un renglón por insumo en `GET /rest-recipe/consumos` (`aplicado`, o `pendiente`/`error` si Almacén falló; `POST /rest-recipe/consumos/reintentar`).
+- `sincronizar-offline` deja un resultado observable: `POST /rest-offline/sync` 200 (con `offline` activo) con `resultados[]` `aplicada`, `duplicada` o `error` por `op_id`; reenviar el lote no duplica; `GET /rest-offline/snapshot` trae la copia local.
 
 ### Archivos y contratos
 
 - `src/subject.ts` — `define_subject` de `SUBJECT-restaurante`; `public` (páginas y API anónimas); depende de almacén, rh.
 - `src/tables.ts` — todas las tablas `rest_*` (Postgres lo aplica el núcleo).
 - `src/domain/comanda.ts` y `src/modules/comanda.defs.ts` — marcas de impresión, KDS y menú táctil (`src/comanda.spec.ts`).
+- `src/domain/escpos.ts` y `src/domain/documents.ts` — codificador ESC/POS y Star Line Mode y las cuatro plantillas (`src/impresion.spec.ts`); rutas en `src/modules/impresion.defs.ts`. La conexión física (USB VID 0x0519 de Star) es del puente de escritorio.
+- `src/domain/recipes.ts` — recetas, costo/margen y descuento al cobrar (`src/recetas.spec.ts`); `set_stock_sink` conecta la salida a Almacén.
+- `src/domain/offline.ts` y `src/modules/offline.defs.ts` — copia local y sincronización idempotente (`src/offline.spec.ts`).
 - `src/domain/` — estados, ajustes, cuentas, QR, llaves, menú, pedidos públicos, webhooks.
 - `src/modules/*.defs.ts` y `src/modules/<recurso>/<recurso>.routes.ts` — rutas.
 - `src/messaging/` — contrato `MessagingProvider` y adaptador falso.
@@ -49,6 +58,9 @@ La app hace la acción de `kds`. Escribe: no.
 | `subject-restaurante.menu-tactil` | `/m/subject-restaurante/tomar-pedido` | [REDACTED] | menú Restaurante → Tomar pedido | categorías con color y sus platillos (`anchor` `restaurante-menu-categoria`, `restaurante-menu-platillo`) | no | sin receta |
 | `subject-restaurante.imprimir-comanda` | `POST /rest-comanda/:id/imprimir` | [REDACTED] | confirmar la cuenta, imprimir la estación, agregar/cambiar/cancelar, imprimir otra vez | primera impresión NUEVO; la siguiente CAMBIO/CANCELADO/NUEVO; bitácora por comanda y por línea (`GET /rest-comanda/linea/:id/bitacora`) | sí | sin receta |
 | `subject-restaurante.kds` | `/m/subject-restaurante/cocina` | [REDACTED] | menú Restaurante → Cocina y barra | lista (view-list `restaurante-kds-lista`) con estado por línea; cambiar estado con `POST /rest-check-line/:id/state` | no | sin receta |
+| `subject-restaurante.imprimir-documentos` | `POST /rest-impresion/:id/imprimir` | [REDACTED] | imprimir orden de cocina, precuenta, ticket de venta y comprobante con perfil `star_line` y `generico` | texto sin precios en cocina; bytes con ESC GS t 4 (Star) o ESC t 19 (genérico); reimpresión marcada | sí | sin receta |
+| `subject-restaurante.receta-descuento` | `PUT /rest-recipe/platillo/:product_id` | [REDACTED] | guardar receta, activar `recetas_descuentan`, vender y pasar la cuenta a pagada | costo por porción; un consumo por insumo, sin duplicar | sí | sin receta |
+| `subject-restaurante.sincronizar-offline` | `POST /rest-offline/sync` | [REDACTED] | con `offline` activo, mandar un lote con referencias locales y reenviarlo | aplicadas la primera vez; duplicadas la segunda; errores quedan en `/rest-offline/pendientes` | sí | sin receta |
 
 Base QA y rol semilla para recetas que muten: sin definir; las pruebas automáticas (`bun test`) corren contra el cliente de datos en memoria.
 
