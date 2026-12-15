@@ -2,8 +2,8 @@
   "id": "SUBJECT-restaurante",
   "technicalId": "subject-restaurante",
   "name": "Restaurante",
-  "version": "0.1.1",
-  "image": "ghcr.io/opus-perpetuus/subject-restaurante:0.1.1",
+  "version": "0.2.0",
+  "image": "ghcr.io/opus-perpetuus/subject-restaurante:0.2.0",
   "compat": {
     "nox": ">=13.83.0",
     "kit": "^13.0.0"
