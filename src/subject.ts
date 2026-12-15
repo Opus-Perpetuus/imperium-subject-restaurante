@@ -1,0 +1,74 @@
+import { define_subject } from "@opus-perpetuus/imperium-core-kit";
+import pkg from "../package.json" with { type: "json" };
+import { table_module } from "./modules/rest-table/rest-table.routes.ts";
+import { area_module } from "./modules/rest-area/rest-area.routes.ts";
+import { check_module } from "./modules/rest-check/rest-check.routes.ts";
+import { line_module } from "./modules/rest-check-line/rest-check-line.routes.ts";
+import { modifier_group_module } from "./modules/rest-modifier-group/rest-modifier-group.routes.ts";
+import { modifier_module } from "./modules/rest-modifier/rest-modifier.routes.ts";
+import { station_module } from "./modules/rest-station/rest-station.routes.ts";
+import { category_station_module } from "./modules/rest-category-station/rest-category-station.routes.ts";
+import { recipe_module } from "./modules/rest-recipe/rest-recipe.routes.ts";
+import { recipe_line_module } from "./modules/rest-recipe-line/rest-recipe-line.routes.ts";
+import { payment_module } from "./modules/rest-payment/rest-payment.routes.ts";
+import { print_log_module } from "./modules/rest-print-log/rest-print-log.routes.ts";
+import { audit_module } from "./modules/rest-audit-log/rest-audit-log.routes.ts";
+import { settings_module } from "./modules/rest-settings/rest-settings.routes.ts";
+import { status_def_module } from "./modules/rest-status-def/rest-status-def.routes.ts";
+import { inbox_module } from "./modules/rest-public-order/rest-public-order.routes.ts";
+import { qr_module } from "./modules/rest-qr-token/rest-qr-token.routes.ts";
+import { api_key_module } from "./modules/rest-api-key/rest-api-key.routes.ts";
+import { webhook_module } from "./modules/rest-webhook/rest-webhook.routes.ts";
+import { public_module } from "./modules/public/public.routes.ts";
+import { seed_demo } from "./seed.ts";
+import { retry_due_deliveries } from "./domain/webhooks.ts";
+
+export const SUBJECT = define_subject({
+  id: "SUBJECT-restaurante",
+  name: "Restaurante",
+  version: pkg.version,
+  image: `ghcr.io/opus-perpetuus/subject-restaurante:${pkg.version}`,
+  compat: { nox: ">=13.83.0", kit: "^13.0.0" },
+  requires: { core: "13.83.0", front: "13.83.0" },
+  // 1: modelo completo (§8) + pedidos públicos, QR, llaves y webhooks (§15).
+  schema_version: 1,
+  // Los platillos son los productos de Almacén; el cobro y el corte reutilizan RH y Configuración.
+  dependsOn: ["subject-almacen", "subject-rh", "subject-configuracion"],
+  // Solo `restaurante.menu-publico` se publica (pedido por QR); el resto es del personal.
+  public: true,
+  menu_root: { id: "restaurante.root", label: "Restaurante", icon: "subject:restaurante", order: 0 },
+  modules: [
+    table_module,
+    area_module,
+    check_module,
+    inbox_module,
+    line_module,
+    modifier_group_module,
+    modifier_module,
+    station_module,
+    category_station_module,
+    recipe_module,
+    recipe_line_module,
+    payment_module,
+    print_log_module,
+    audit_module,
+    settings_module,
+    status_def_module,
+    qr_module,
+    api_key_module,
+    webhook_module,
+    public_module,
+  ],
+  seed: seed_demo,
+  jobs: [
+    {
+      id: "webhook-retry",
+      every_ms: 60_000,
+      run: async ({ data }) => {
+        await retry_due_deliveries(data);
+      },
+    },
+  ],
+});
+
+export const KIRLET = SUBJECT;

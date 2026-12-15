@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info: { title: Restaurante — API pública de pedidos, version: 0.1.0 }
+servers: [{ url: /api/p/m/subject-restaurante }]
+components:
+  securitySchemes:
+    ApiKey: { type: apiKey, in: header, name: X-API-Key }
+    Bearer: { type: http, scheme: bearer }
+paths:
+  /public/menu:
+    get:
+      summary: Menú disponible agrupado por categoría
+      parameters: [{ name: t, in: query, schema: { type: string }, description: Token QR (alternativa a la llave) }]
+      security: [{ ApiKey: [] }, { Bearer: [] }, {}]
+      responses: { "200": { description: ok }, "401": { description: llave inválida }, "403": { description: QR inválido o API apagada }, "429": { description: límite excedido (Retry-After) } }
+  /public/pedidos:
+    post:
+      summary: Crear pedido (idempotente con Idempotency-Key)
+      parameters: [{ name: Idempotency-Key, in: header, schema: { type: string } }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                qr_token: { type: string }
+                tipo: { type: string, enum: [mesa, para_llevar, delivery] }
+                canal: { type: string }
+                items: { type: array, items: { type: object, required: [producto_id, cantidad], properties: { producto_id: { type: string }, cantidad: { type: integer }, notas: { type: string } } } }
+                cliente: { type: object, properties: { nombre: { type: string }, telefono: { type: string } } }
+                direccion: { type: object, properties: { calle: { type: string }, colonia: { type: string }, referencias: { type: string } } }
+      responses: { "201": { description: creado }, "200": { description: repetido (idempotente) }, "422": { description: datos inválidos o conflicto de idempotencia } }
+  /public/pedidos/{folio}:
+    get:
+      summary: Estado del pedido (token de seguimiento ?t= o la llave que lo creó)
+      parameters: [{ name: folio, in: path, required: true, schema: { type: string } }, { name: t, in: query, schema: { type: string } }]
+      responses: { "200": { description: ok }, "404": { description: no existe } }
+  /public/webhooks:
+    post:
+      summary: Registrar webhook (el secreto se muestra una sola vez; firma X-Restaurante-Signature)
+      security: [{ ApiKey: [] }]
+      responses: { "201": { description: creado }, "400": { description: URL no permitida } }

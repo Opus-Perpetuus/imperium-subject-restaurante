@@ -1,0 +1,511 @@
+{
+  "id": "SUBJECT-restaurante",
+  "technicalId": "subject-restaurante",
+  "name": "Restaurante",
+  "version": "0.1.0",
+  "image": "ghcr.io/opus-perpetuus/subject-restaurante:0.1.0",
+  "compat": {
+    "nox": ">=13.83.0",
+    "kit": "^13.0.0"
+  },
+  "api": {
+    "basePath": "/",
+    "port": 3000,
+    "healthPath": "/health"
+  },
+  "permissions": [
+    {
+      "id": "subject.restaurante.rest-table.read",
+      "label": "Ver Mesas"
+    },
+    {
+      "id": "subject.restaurante.rest-table.write",
+      "label": "Editar Mesas"
+    },
+    {
+      "id": "subject.restaurante.rest-area.read",
+      "label": "Ver Áreas"
+    },
+    {
+      "id": "subject.restaurante.rest-area.write",
+      "label": "Editar Áreas"
+    },
+    {
+      "id": "subject.restaurante.rest-check.read",
+      "label": "Ver Cuentas"
+    },
+    {
+      "id": "subject.restaurante.rest-check.write",
+      "label": "Editar Cuentas"
+    },
+    {
+      "id": "subject.restaurante.rest-public-order.read",
+      "label": "Ver Pedidos entrantes"
+    },
+    {
+      "id": "subject.restaurante.rest-public-order.write",
+      "label": "Editar Pedidos entrantes"
+    },
+    {
+      "id": "subject.restaurante.rest-check-line.read",
+      "label": "Ver líneas de comanda"
+    },
+    {
+      "id": "subject.restaurante.rest-check-line.write",
+      "label": "Editar líneas de comanda"
+    },
+    {
+      "id": "subject.restaurante.rest-modifier-group.read",
+      "label": "Ver Modificadores"
+    },
+    {
+      "id": "subject.restaurante.rest-modifier-group.write",
+      "label": "Editar Modificadores"
+    },
+    {
+      "id": "subject.restaurante.rest-modifier.read",
+      "label": "Ver Opciones de modificadores"
+    },
+    {
+      "id": "subject.restaurante.rest-modifier.write",
+      "label": "Editar Opciones de modificadores"
+    },
+    {
+      "id": "subject.restaurante.rest-station.read",
+      "label": "Ver Estaciones"
+    },
+    {
+      "id": "subject.restaurante.rest-station.write",
+      "label": "Editar Estaciones"
+    },
+    {
+      "id": "subject.restaurante.rest-category-station.read",
+      "label": "Ver Categorías por estación"
+    },
+    {
+      "id": "subject.restaurante.rest-category-station.write",
+      "label": "Editar Categorías por estación"
+    },
+    {
+      "id": "subject.restaurante.rest-recipe.read",
+      "label": "Ver Recetas"
+    },
+    {
+      "id": "subject.restaurante.rest-recipe.write",
+      "label": "Editar Recetas"
+    },
+    {
+      "id": "subject.restaurante.rest-recipe-line.read",
+      "label": "Ver Insumos de recetas"
+    },
+    {
+      "id": "subject.restaurante.rest-recipe-line.write",
+      "label": "Editar Insumos de recetas"
+    },
+    {
+      "id": "subject.restaurante.rest-payment.read",
+      "label": "Ver Pagos"
+    },
+    {
+      "id": "subject.restaurante.rest-payment.write",
+      "label": "Editar Pagos"
+    },
+    {
+      "id": "subject.restaurante.rest-print-log.read",
+      "label": "Ver Impresiones"
+    },
+    {
+      "id": "subject.restaurante.rest-print-log.write",
+      "label": "Editar Impresiones"
+    },
+    {
+      "id": "subject.restaurante.rest-audit-log.read",
+      "label": "Ver Bitácora"
+    },
+    {
+      "id": "subject.restaurante.rest-audit-log.write",
+      "label": "Editar Bitácora"
+    },
+    {
+      "id": "subject.restaurante.rest-settings.read",
+      "label": "Ver modos de operación"
+    },
+    {
+      "id": "subject.restaurante.rest-settings.write",
+      "label": "Editar modos de operación"
+    },
+    {
+      "id": "subject.restaurante.rest-status-def.read",
+      "label": "Ver Estados"
+    },
+    {
+      "id": "subject.restaurante.rest-status-def.write",
+      "label": "Editar Estados"
+    },
+    {
+      "id": "subject.restaurante.rest-qr-token.read",
+      "label": "Ver Códigos QR"
+    },
+    {
+      "id": "subject.restaurante.rest-qr-token.write",
+      "label": "Editar Códigos QR"
+    },
+    {
+      "id": "subject.restaurante.rest-api-key.read",
+      "label": "Ver Llaves de API"
+    },
+    {
+      "id": "subject.restaurante.rest-api-key.write",
+      "label": "Editar Llaves de API"
+    },
+    {
+      "id": "subject.restaurante.rest-webhook.read",
+      "label": "Ver Webhooks"
+    },
+    {
+      "id": "subject.restaurante.rest-webhook.write",
+      "label": "Editar Webhooks"
+    },
+    {
+      "id": "subject.restaurante.public.read",
+      "label": "Ver pedidos públicos"
+    },
+    {
+      "id": "subject.restaurante.public.write",
+      "label": "Editar pedidos públicos"
+    }
+  ],
+  "menu": [
+    {
+      "id": "restaurante.root",
+      "label": "Restaurante",
+      "order": 0,
+      "icon": "subject:restaurante",
+      "children": [
+        {
+          "id": "menu-restaurante-plano",
+          "label": "Plano de mesas",
+          "pageId": "restaurante.plano",
+          "order": 0,
+          "path": "plano",
+          "permission": "subject.restaurante.rest-table.read"
+        },
+        {
+          "id": "menu-restaurante-mesas",
+          "label": "Mesas",
+          "pageId": "restaurante.rest-table",
+          "order": 10,
+          "path": "rest-table",
+          "permission": "subject.restaurante.rest-table.read"
+        },
+        {
+          "id": "menu-rest-area",
+          "label": "Áreas",
+          "pageId": "restaurante.rest-area",
+          "order": 20,
+          "path": "rest-area",
+          "permission": "subject.restaurante.rest-area.read"
+        },
+        {
+          "id": "menu-rest-check",
+          "label": "Cuentas",
+          "pageId": "restaurante.rest-check",
+          "order": 30,
+          "path": "rest-check",
+          "permission": "subject.restaurante.rest-check.read"
+        },
+        {
+          "id": "menu-rest-public-order",
+          "label": "Pedidos entrantes",
+          "pageId": "restaurante.rest-public-order",
+          "order": 40,
+          "path": "rest-public-order",
+          "permission": "subject.restaurante.rest-public-order.read"
+        },
+        {
+          "id": "menu-rest-modifier-group",
+          "label": "Modificadores",
+          "pageId": "restaurante.rest-modifier-group",
+          "order": 50,
+          "path": "rest-modifier-group",
+          "permission": "subject.restaurante.rest-modifier-group.read"
+        },
+        {
+          "id": "menu-rest-modifier",
+          "label": "Opciones de modificadores",
+          "pageId": "restaurante.rest-modifier",
+          "order": 60,
+          "path": "rest-modifier",
+          "permission": "subject.restaurante.rest-modifier.read"
+        },
+        {
+          "id": "menu-rest-station",
+          "label": "Estaciones",
+          "pageId": "restaurante.rest-station",
+          "order": 70,
+          "path": "rest-station",
+          "permission": "subject.restaurante.rest-station.read"
+        },
+        {
+          "id": "menu-rest-category-station",
+          "label": "Categorías por estación",
+          "pageId": "restaurante.rest-category-station",
+          "order": 80,
+          "path": "rest-category-station",
+          "permission": "subject.restaurante.rest-category-station.read"
+        },
+        {
+          "id": "menu-rest-recipe",
+          "label": "Recetas",
+          "pageId": "restaurante.rest-recipe",
+          "order": 90,
+          "path": "rest-recipe",
+          "permission": "subject.restaurante.rest-recipe.read"
+        },
+        {
+          "id": "menu-rest-recipe-line",
+          "label": "Insumos de recetas",
+          "pageId": "restaurante.rest-recipe-line",
+          "order": 100,
+          "path": "rest-recipe-line",
+          "permission": "subject.restaurante.rest-recipe-line.read"
+        },
+        {
+          "id": "menu-rest-payment",
+          "label": "Pagos",
+          "pageId": "restaurante.rest-payment",
+          "order": 110,
+          "path": "rest-payment",
+          "permission": "subject.restaurante.rest-payment.read"
+        },
+        {
+          "id": "menu-rest-print-log",
+          "label": "Impresiones",
+          "pageId": "restaurante.rest-print-log",
+          "order": 120,
+          "path": "rest-print-log",
+          "permission": "subject.restaurante.rest-print-log.read"
+        },
+        {
+          "id": "menu-rest-audit-log",
+          "label": "Bitácora",
+          "pageId": "restaurante.rest-audit-log",
+          "order": 130,
+          "path": "rest-audit-log",
+          "permission": "subject.restaurante.rest-audit-log.read"
+        },
+        {
+          "id": "menu-rest-settings",
+          "label": "Modos de operación",
+          "pageId": "restaurante.rest-settings",
+          "order": 140,
+          "path": "rest-settings",
+          "permission": "subject.restaurante.rest-settings.read"
+        },
+        {
+          "id": "menu-rest-status-def",
+          "label": "Estados",
+          "pageId": "restaurante.rest-status-def",
+          "order": 150,
+          "path": "rest-status-def",
+          "permission": "subject.restaurante.rest-status-def.read"
+        },
+        {
+          "id": "menu-rest-qr-token",
+          "label": "Códigos QR",
+          "pageId": "restaurante.rest-qr-token",
+          "order": 160,
+          "path": "rest-qr-token",
+          "permission": "subject.restaurante.rest-qr-token.read"
+        },
+        {
+          "id": "menu-rest-api-key",
+          "label": "Llaves de API",
+          "pageId": "restaurante.rest-api-key",
+          "order": 170,
+          "path": "rest-api-key",
+          "permission": "subject.restaurante.rest-api-key.read"
+        },
+        {
+          "id": "menu-rest-webhook",
+          "label": "Webhooks",
+          "pageId": "restaurante.rest-webhook",
+          "order": 180,
+          "path": "rest-webhook",
+          "permission": "subject.restaurante.rest-webhook.read"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "restaurante.plano",
+      "path": "plano",
+      "permission": "subject.restaurante.rest-table.read"
+    },
+    {
+      "id": "restaurante.rest-table",
+      "path": "rest-table",
+      "permission": "subject.restaurante.rest-table.read"
+    },
+    {
+      "id": "restaurante.rest-area",
+      "path": "rest-area",
+      "permission": "subject.restaurante.rest-area.read"
+    },
+    {
+      "id": "restaurante.rest-check",
+      "path": "rest-check",
+      "permission": "subject.restaurante.rest-check.read"
+    },
+    {
+      "id": "restaurante.rest-public-order",
+      "path": "rest-public-order",
+      "permission": "subject.restaurante.rest-public-order.read"
+    },
+    {
+      "id": "restaurante.rest-modifier-group",
+      "path": "rest-modifier-group",
+      "permission": "subject.restaurante.rest-modifier-group.read"
+    },
+    {
+      "id": "restaurante.rest-modifier",
+      "path": "rest-modifier",
+      "permission": "subject.restaurante.rest-modifier.read"
+    },
+    {
+      "id": "restaurante.rest-station",
+      "path": "rest-station",
+      "permission": "subject.restaurante.rest-station.read"
+    },
+    {
+      "id": "restaurante.rest-category-station",
+      "path": "rest-category-station",
+      "permission": "subject.restaurante.rest-category-station.read"
+    },
+    {
+      "id": "restaurante.rest-recipe",
+      "path": "rest-recipe",
+      "permission": "subject.restaurante.rest-recipe.read"
+    },
+    {
+      "id": "restaurante.rest-recipe-line",
+      "path": "rest-recipe-line",
+      "permission": "subject.restaurante.rest-recipe-line.read"
+    },
+    {
+      "id": "restaurante.rest-payment",
+      "path": "rest-payment",
+      "permission": "subject.restaurante.rest-payment.read"
+    },
+    {
+      "id": "restaurante.rest-print-log",
+      "path": "rest-print-log",
+      "permission": "subject.restaurante.rest-print-log.read"
+    },
+    {
+      "id": "restaurante.rest-audit-log",
+      "path": "rest-audit-log",
+      "permission": "subject.restaurante.rest-audit-log.read"
+    },
+    {
+      "id": "restaurante.rest-settings",
+      "path": "rest-settings",
+      "permission": "subject.restaurante.rest-settings.read"
+    },
+    {
+      "id": "restaurante.rest-status-def",
+      "path": "rest-status-def",
+      "permission": "subject.restaurante.rest-status-def.read"
+    },
+    {
+      "id": "restaurante.rest-qr-token",
+      "path": "rest-qr-token",
+      "permission": "subject.restaurante.rest-qr-token.read"
+    },
+    {
+      "id": "restaurante.rest-api-key",
+      "path": "rest-api-key",
+      "permission": "subject.restaurante.rest-api-key.read"
+    },
+    {
+      "id": "restaurante.rest-webhook",
+      "path": "rest-webhook",
+      "permission": "subject.restaurante.rest-webhook.read"
+    },
+    {
+      "id": "restaurante.menu-publico",
+      "path": "menu-publico",
+      "permission": "subject.restaurante.public.read"
+    }
+  ],
+  "storage": {
+    "domain": "shared-nox-postgres",
+    "files": false
+  },
+  "public": {
+    "pages": [
+      {
+        "id": "restaurante.menu-publico",
+        "access": "anonymous",
+        "segment": "menu",
+        "label": "Menú"
+      }
+    ],
+    "api": [
+      {
+        "pathPrefix": "/public/menu",
+        "access": "anonymous",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "pathPrefix": "/public/pedidos",
+        "access": "anonymous",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "pathPrefix": "/public/webhooks",
+        "access": "anonymous",
+        "methods": [
+          "POST"
+        ]
+      }
+    ]
+  },
+  "resources": {
+    "rest-table": "rest-table",
+    "rest-area": "rest-area",
+    "rest-check": "rest-check",
+    "rest-public-order": "rest-public-order",
+    "rest-check-line": "rest-check-line",
+    "rest-modifier-group": "rest-modifier-group",
+    "rest-modifier": "rest-modifier",
+    "rest-station": "rest-station",
+    "rest-category-station": "rest-category-station",
+    "rest-recipe": "rest-recipe",
+    "rest-recipe-line": "rest-recipe-line",
+    "rest-payment": "rest-payment",
+    "rest-print-log": "rest-print-log",
+    "rest-audit-log": "rest-audit-log",
+    "rest-settings": "rest-settings",
+    "rest-status-def": "rest-status-def",
+    "rest-qr-token": "rest-qr-token",
+    "rest-api-key": "rest-api-key",
+    "rest-webhook": "rest-webhook",
+    "public": "public"
+  },
+  "dependsOn": [
+    "subject-almacen",
+    "subject-rh",
+    "subject-configuracion"
+  ],
+  "requires": {
+    "core": "13.83.0",
+    "front": "13.83.0"
+  }
+}

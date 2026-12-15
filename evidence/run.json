@@ -1,0 +1,6 @@
+{
+  "feature": "restaurante",
+  "action": "GET /health y GET /manifest de subject-restaurante",
+  "result": "pendiente de la primera corrida contra el núcleo",
+  "artifacts": ["evidence/restaurante/README.md"]
+}
