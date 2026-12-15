@@ -47,7 +47,7 @@ La app hace la acción de `bot-whatsapp`. Escribe: sí (datos de prueba con purg
 La app hace la acción de `agregadores`. Escribe: sí (datos de prueba con purga automática).
 
 - `salud` deja un resultado observable: `GET /health` 200 con `status: "ok"`, `ready: true`, `service: "subject-restaurante"`.
-- `manifiesto` deja un resultado observable: `GET /manifest` 200 con `technicalId: "subject-restaurante"`, `public` (páginas y API anónimas) y `menu[0].id` del menú raíz.
+- `manifiesto` deja un resultado observable: `GET /manifest` 200 con `technicalId: "subject-restaurante"`, `public` (páginas y API anónimas), `menu[0].id` del menú raíz e `icon` (`label: "Restaurante"` + `paths` con el glifo Coronium de restaurante, mismo formato que Tienda).
 - `plano` deja un resultado observable: `GET /rest-table/board` 200 con `data` y `total`; cada mesa trae `estado_cuenta`, `estado_servicio`, `minutos_en_estado` y `meseros`.
 - `abrir-cuenta` deja un resultado observable: `POST /rest-check/open` 201 y la mesa pasa a `ocupada` en el plano.
 - `pedido-qr` deja un resultado observable: `POST /public/pedidos` 201 con `revision: "pendiente"` y el pedido en la bandeja `/rest-public-order`; el form del menú público (`restaurante-menu-form`: `t` oculto, `qty_<producto>`, `nombre`, `telefono`, `notas`) se acepta igual en JSON (como lo manda el front) que en form-urlencoded.
@@ -107,7 +107,7 @@ La app hace la acción de `agregadores`. Escribe: sí (datos de prueba con purga
 | id | ruta | rol semilla | pasos | esperado | muta | receta |
 | --- | --- | --- | --- | --- | --- | --- |
 | `subject-restaurante.salud` | `GET /health` | ninguno | GET a `http://127.0.0.1:3222/health` | HTTP 200, `service: "subject-restaurante"`, `ready: true` | no | sin receta |
-| `subject-restaurante.manifiesto` | `GET /manifest` | ninguno | GET a `http://127.0.0.1:3222/manifest` | HTTP 200, `technicalId: "subject-restaurante"` | no | sin receta |
+| `subject-restaurante.manifiesto` | `GET /manifest` | ninguno | GET a `http://127.0.0.1:3222/manifest` | HTTP 200, `technicalId: "subject-restaurante"`, `icon.label: "Restaurante"` y `icon.paths[0].paint: "fill"` | no | sin receta |
 | `subject-restaurante.plano` | `/internal/plano` | admin | abrir el menú Restaurante → Plano | lista con paginador, columnas de estado de cuenta y de servicio | no | sin receta |
 | `subject-restaurante.abrir-cuenta` | `/internal/plano` | admin | clic en una mesa libre → Abrir cuenta | la mesa pasa a Ocupada | sí | sin receta |
 | `subject-restaurante.pedido-qr` | `/api/p/m/subject-restaurante/public/menu` | ninguno | abrir el menú con un QR vigente (`restaurante.menu-publico?t=`), poner cantidades en `restaurante-menu-form` y enviar (JSON) | pedido pendiente en la bandeja | sí | sin receta |
