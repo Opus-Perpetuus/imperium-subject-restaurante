@@ -136,7 +136,7 @@ export const PLANO_PAGE = {
           ...plano_nodes(rows),
           nox_view_list({
             anchor: "restaurante-plano-lista",
-            source: `${API}/rest-table/board`,
+            source: `api://rest-table/board`,
             page_size: 25,
             search: "Buscar mesa, folio o mesero",
             title_key: "name",

@@ -18,6 +18,12 @@ import {
 /** Piezas comunes de los módulos de Restaurante. */
 
 export const SUBJECT_ID = "subject-restaurante";
+/**
+ * Forma absoluta, solo para `nox.feature-shell` (data.*, optionsSource de su form, headerActions):
+ * el lanzador la usa tal cual bajo `/api/`. Dentro de un `nox.page` (view-list `source`, acciones
+ * de botones y formularios) va relativa (`api://rest-comanda/…`): el lanzador antepone
+ * `/api/m/subject-restaurante` y con la absoluta el prefijo sale duplicado → 404 (listas vacías, #499).
+ */
 export const API = `api://m/${SUBJECT_ID}`;
 export const SLUG = "restaurante";
 

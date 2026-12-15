@@ -1,0 +1,4 @@
+# bun test solo recorre las pruebas de la app (src/). vendor/kit es submódulo de
+# imperium-core-kit y sus specs leen rutas del monorepo que aquí no existen (#499).
+[test]
+root = "src"

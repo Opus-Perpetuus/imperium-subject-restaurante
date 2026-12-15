@@ -1,0 +1,184 @@
+{
+ "base": "http://127.0.0.1:3299",
+ "pasos": 19,
+ "fallas": 0,
+ "log": [
+  {
+   "step": "datos: 2 cuentas abiertas",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "páginas: 126 referencias api://",
+   "ok": true,
+   "extra": 126
+  },
+  {
+   "step": "nox.page: ninguna referencia en forma absoluta api://m/… (antes: view-list con prefijo duplicado → 404)",
+   "ok": true,
+   "extra": []
+  },
+  {
+   "step": "feature-shell: data.list sigue absoluto (lo usa el lanzador tal cual)",
+   "ok": true,
+   "extra": []
+  },
+  {
+   "step": "fuente relativa api://rest-comanda/cuentas presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "fuente relativa api://rest-table/board presente",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "las 40 fuentes de lista/opciones responden 200",
+   "ok": true,
+   "extra": []
+  },
+  {
+   "step": "restaurante-cuentas-lista (api://rest-comanda/cuentas) trae las 2 cuentas",
+   "ok": true,
+   "extra": [
+    "R-00004",
+    "R-00003",
+    "R-00002",
+    "R-00001"
+   ]
+  },
+  {
+   "step": "api://rest-comanda/kds → 200 con data[]",
+   "ok": true,
+   "extra": 200
+  },
+  {
+   "step": "api://rest-comanda/expeditor → 200 con data[]",
+   "ok": true,
+   "extra": 200
+  },
+  {
+   "step": "api://rest-comanda/kds/tiempos → 200 con data[]",
+   "ok": true,
+   "extra": 200
+  },
+  {
+   "step": "api://rest-comanda/kds/todo-el-dia → 200 con data[]",
+   "ok": true,
+   "extra": 200
+  },
+  {
+   "step": "api://rest-comanda/rchk_9929f4455a324efa/bitacora → 200 con data[]",
+   "ok": true,
+   "extra": 200
+  },
+  {
+   "step": "bitácora de la cuenta trae movimientos",
+   "ok": true,
+   "extra": {
+    "data": [
+     {
+      "id": "raud_c7969211dc014c42",
+      "check_id": "rchk_9929f4455a324efa",
+      "line_id": null,
+      "accion": "confirmar",
+      "usuario": "dev@local",
+      "autorizo": null,
+      "motivo": null,
+      "antes": null,
+      "despues": {
+       "lineas": [
+        {
+         "id": "rlin_caa528c0fca444c2",
+         "product_name": "Tacos al pastor",
+         "cantidad": 1
+        }
+       ]
+      },
+      "ocurrio_en": "2026-12-15T19:55:43.694Z",
+      "created_at": "2026-12-15T19:55:43.694Z",
+      "updated_at": "2026-12-15T19:55:43.694Z",
+      "cuando": "2026-12-15T19:55:43.694Z"
+     },
+     {
+      "id": "raud_ef456c655231434a",
+      "check_id": "rchk_9929f4455a324efa",
+      "line_id": "rlin_caa528c0fca444c2",
+      "accion": "agregar",
+      "usuario": "dev@local",
+      "autorizo": null,
+      "motivo": null,
+      "antes": null,
+      "despues": {
+       "product_id": "p_taco",
+       "product_name": "Tacos al pastor",
+       "cantidad": 1,
+       "notas": null,
+       "origen": "mostrador"
+      },
+      "ocurrio_en": "2026-12-15T19:55:43.693Z",
+      "created_at": "2026-12-15T19:55:43.693Z",
+      "updated_at": "2026-12-15T19:55:43.693Z",
+      "cuando": "2026-12-15T19:55:43.693Z"
+     },
+     {
+      "id": "raud_8eb2b6d6c73c4804",
+      "check_id": "rchk_9929f4455a324efa",
+      "line_id": null,
+      "accion": "crear",
+      "usuario": "dev@local",
+      "autorizo": null,
+      "motivo": null,
+      "antes": null,
+      "despues": {
+       "folio": "R-00003",
+       "tipo": "mesa",
+       "table_id": "rtab_8cbea1ab75504cd8",
+       "canal": "mostrador"
+      },
+      "ocurrio_en": "2026-12-15T19:55:43.692Z",
+      "created_at": "2026-12-15T19:55:43.692Z",
+      "updated_at": "2026-12-15T19:55:43.692Z",
+      "cuando": "2026-12-15T19:55:43.692Z"
+     }
+    ],
+    "total": 3,
+    "total_elementos": 3
+   }
+  },
+  {
+   "step": "GET /public/menu-qr → 200 text/html",
+   "ok": true,
+   "extra": [
+    200,
+    "text/html; charset=utf-8"
+   ]
+  },
+  {
+   "step": "form #restaurante-menu-qr-form con action pedidos?respuesta=html y qty_*",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "POST form-urlencoded → 201 HTML #restaurante-menu-qr-ok",
+   "ok": true,
+   "extra": [
+    201,
+    "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Pedido enviado</title><style>body{font-family:system-ui,sans-serif;"
+   ]
+  },
+  {
+   "step": "el pedido llega a la bandeja (total 2×85 + 30)",
+   "ok": true,
+   "extra": [
+    20000
+   ]
+  },
+  {
+   "step": "QR inválido → 401 HTML con aviso",
+   "ok": true,
+   "extra": 401
+  }
+ ]
+}

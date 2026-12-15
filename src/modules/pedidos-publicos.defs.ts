@@ -1,5 +1,4 @@
 import { define_module, define_routes, type DomainRow, type KirletCtx, type NoxUiNode } from "@opus-perpetuus/imperium-core-kit";
-import { API as _API } from "./helpers.kit.ts";
 import { authenticate_api_key, create_api_key, rate_limit, read_api_key } from "../domain/api-keys.ts";
 import { sha256_hex } from "../domain/crypto.ts";
 import { rule_error } from "../domain/errors.ts";
@@ -21,7 +20,6 @@ import { rest_api_key_tables, rest_public_order_tables, rest_qr_tables, rest_web
 import { API, SLUG, SUBJECT_ID, crud_module, opt } from "./helpers.kit.ts";
 import { integration_public_routes } from "./fase3.defs.ts";
 
-void _API;
 
 /** Quién llama: una llave de API o, sin llave, el QR (el cuerpo/consulta trae el token). */
 function client_ip(req: Request): string {
@@ -70,6 +68,62 @@ function group_menu(items: Awaited<ReturnType<typeof load_menu>>) {
   }));
 }
 
+/** Escapa texto para HTML (nombres de platillos, mesa, mensajes). */
+function esc(v: unknown): string {
+  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+function html_page(title: string, body: string, status = 200): Response {
+  const doc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:0 auto;padding:1rem}h1{font-size:1.4rem}fieldset{border:0;padding:0;margin:0 0 1rem}label{display:block;margin:.5rem 0}input,textarea{width:100%;box-sizing:border-box;padding:.4rem;font-size:1rem}input[type=number]{width:5rem}button{padding:.7rem 1.2rem;font-size:1rem}.alerta{background:#fff3cd;padding:.8rem;border-radius:.4rem}small{color:#555}</style></head><body>${body}</body></html>`;
+  return new Response(doc, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+}
+
+/**
+ * Menú QR en HTML simple (sin lanzador ni sesión): el cliente abre el enlace del QR en el navegador
+ * y el form hace POST form-urlencoded a `pedidos` (relativo: misma base pública que esta ruta).
+ */
+async function menu_qr_html(ctx: KirletCtx): Promise<Response> {
+  const token = ctx.query.get("t") ?? "";
+  const limited = await throttle(ctx, `anon:${sha256_hex(token).slice(0, 16)}`, 60);
+  if (limited) return limited;
+  let qr: Awaited<ReturnType<typeof verify_qr_token>>;
+  try {
+    qr = await verify_qr_token(ctx.data, token);
+  } catch {
+    return html_page("Menú", `<h1>Menú</h1><p class="alerta" id="restaurante-menu-qr-error">Este código QR no es válido o ya no está vigente. Pide ayuda al personal.</p>`, 401);
+  }
+  const s = await effective_settings(ctx.data, qr.b);
+  const enabled = qr.k === "mesa" ? s.qr_mesa_activo : qr.k === "autoservicio" ? s.autoservicio_activo : qr.k === "para_llevar" ? s.para_llevar_activo : s.domicilio_activo;
+  if (enabled !== true) return html_page("Menú", `<h1>Menú</h1><p class="alerta" id="restaurante-menu-qr-error">Los pedidos por este medio no están disponibles por ahora.</p>`, 403);
+  const table = qr.t ? await ctx.data.findOne("rest_table", { id: qr.t }) : null;
+  const subtitle = table ? `Mesa ${table.name}` : qr.k === "delivery" ? "Pedido a domicilio" : "Pedido para llevar";
+  const parts: string[] = [`<input type="hidden" name="t" value="${esc(token)}">`];
+  for (const g of group_menu(await load_menu(qr.b, ctx.data))) {
+    parts.push(`<fieldset><h2>${esc(g.categoria)}</h2>`);
+    for (const p of g.platillos) {
+      parts.push(`<label class="restaurante-menu-qr-platillo">${esc(p.nombre)} · $${(p.precio_cents / 100).toFixed(2)}${p.descripcion ? ` <small>${esc(p.descripcion)}</small>` : ""}<input type="number" name="qty_${esc(p.id)}" min="0" max="99" value="0"></label>`);
+    }
+    parts.push(`</fieldset>`);
+  }
+  const req = qr.k === "delivery" ? " required" : "";
+  parts.push(`<label>Tu nombre<input name="nombre" maxlength="120"></label>`);
+  parts.push(`<label>Teléfono<input name="telefono" type="tel" maxlength="40"${req}></label>`);
+  if (qr.k === "delivery") {
+    parts.push(`<label>Calle y número<input name="calle" required></label><label>Colonia<input name="colonia" required></label><label>Referencias<input name="referencias"></label>`);
+  }
+  parts.push(`<label>Notas para la cocina<textarea name="notas" rows="2"></textarea></label>`);
+  parts.push(`<button type="submit" id="restaurante-menu-qr-enviar">Enviar pedido</button>`);
+  return html_page("Menú", `<h1>Menú</h1><p>${esc(subtitle)}</p><form id="restaurante-menu-qr-form" method="post" action="pedidos?respuesta=html">${parts.join("")}</form>`);
+}
+
+/** Respuesta en HTML al form del menú QR (`?respuesta=html`). */
+function pedido_html(status: number, body: Record<string, unknown>): Response {
+  if (status >= 400) {
+    return html_page("Pedido no enviado", `<h1>No se pudo enviar el pedido</h1><p class="alerta" id="restaurante-menu-qr-error">${esc(body.message ?? body.error ?? "Error")}</p><p><a href="javascript:history.back()">Volver al menú</a></p>`, status);
+  }
+  return html_page("Pedido enviado", `<h1>¡Pedido enviado!</h1><p id="restaurante-menu-qr-ok">Folio <strong>${esc(body.folio)}</strong>. El personal lo revisa en un momento.</p>`, status);
+}
+
 const public_routes = [...integration_public_routes, ...define_routes({
   // Menú público: con llave de API (scope menu:read) o con el token de un QR vigente.
   "GET /public/menu": {
@@ -93,6 +147,11 @@ const public_routes = [...integration_public_routes, ...define_routes({
       return { data: { sucursal: branch, categorias: group_menu(await load_menu(branch, ctx.data)) } };
     },
   },
+  // Menú QR en HTML para el navegador (sin sesión); el form hace POST a /public/pedidos.
+  "GET /public/menu-qr": {
+    public_access: "anonymous",
+    handler: (ctx) => menu_qr_html(ctx),
+  },
   // Crear pedido (idempotente con `Idempotency-Key`).
   "POST /public/pedidos": {
     public_access: "anonymous",
@@ -111,6 +170,17 @@ const public_routes = [...integration_public_routes, ...define_routes({
       } else {
         const limited = await throttle(ctx, `anon-ip:${client_ip(ctx.req)}`, 30);
         if (limited) return limited;
+      }
+      if (ctx.query.get("respuesta") === "html") {
+        // Form del menú QR en HTML (`GET /public/menu-qr`): mismas reglas, respuesta legible.
+        try {
+          const out = await create_public_order(ctx.data, { body: await body_of(ctx), api_key_id, api_branch, idempotency_key: idem });
+          return pedido_html(out.status, out.body as Record<string, unknown>);
+        } catch (e) {
+          const err = e as { status?: number; code?: string; message?: string };
+          if (typeof err.status !== "number") throw e;
+          return pedido_html(err.status, { error: err.code, message: err.message });
+        }
       }
       const body = await body_of(ctx);
       const out = await create_public_order(ctx.data, { body, api_key_id, api_branch, idempotency_key: idem });

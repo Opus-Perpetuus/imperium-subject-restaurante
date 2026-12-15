@@ -16,6 +16,8 @@ La app hace la acción de `manifiesto`. Escribe: no.
 La app hace la acción de `plano`. Escribe: no.
 La app hace la acción de `abrir-cuenta`. Escribe: sí (datos de prueba con purga automática).
 La app hace la acción de `pedido-qr`. Escribe: sí (datos de prueba con purga automática).
+La app hace la acción de `menu-qr-html`. Escribe: sí (datos de prueba con purga automática).
+La app hace la acción de `listas-fuentes`. Escribe: no.
 La app hace la acción de `menu-tactil`. Escribe: no.
 La app hace la acción de `imprimir-comanda`. Escribe: sí (datos de prueba con purga automática).
 La app hace la acción de `kds`. Escribe: sí (datos de prueba con purga automática).
@@ -49,6 +51,8 @@ La app hace la acción de `agregadores`. Escribe: sí (datos de prueba con purga
 - `plano` deja un resultado observable: `GET /rest-table/board` 200 con `data` y `total`; cada mesa trae `estado_cuenta`, `estado_servicio`, `minutos_en_estado` y `meseros`.
 - `abrir-cuenta` deja un resultado observable: `POST /rest-check/open` 201 y la mesa pasa a `ocupada` en el plano.
 - `pedido-qr` deja un resultado observable: `POST /public/pedidos` 201 con `revision: "pendiente"` y el pedido en la bandeja `/rest-public-order`; el form del menú público (`restaurante-menu-form`: `t` oculto, `qty_<producto>`, `nombre`, `telefono`, `notas`) se acepta igual en JSON (como lo manda el front) que en form-urlencoded.
+- `menu-qr-html` deja un resultado observable: `GET /public/menu-qr?t=<QR>` (sin sesión; por el núcleo `/api/p/m/subject-restaurante/public/menu-qr?t=`) 200 `text/html` con el form `#restaurante-menu-qr-form` (`t` oculto, `qty_<producto>`, `nombre`, `telefono`, `notas`, botón `#restaurante-menu-qr-enviar`) que hace POST form-urlencoded a `pedidos?respuesta=html` (relativo, misma base); responde 201 HTML `#restaurante-menu-qr-ok` con el folio y el pedido queda pendiente en `/rest-public-order`. QR inválido 401, medio apagado 403, errores en `#restaurante-menu-qr-error`. Sin `?respuesta=html`, `/public/pedidos` sigue respondiendo JSON.
+- `listas-fuentes` deja un resultado observable: dentro de un `nox.page` (view-list `source`, acciones de botones y formularios) todo va relativo a la app (`api://rest-comanda/cuentas`, `api://rest-table/board`); el `nox.feature-shell` sigue absoluto (`api://m/subject-restaurante/…`, así arma el lanzador su CRUD). Cada fuente responde 200 en la app (`src/qa-499-listas.spec.ts`).
 - `hojas-lanzador` deja un resultado observable: `GET /manifest` trae `leaf: { kind: "page" }` en cada página del personal (todas menos `restaurante.menu-publico`); el registro del núcleo (`project_registry_snapshot`) proyecta una hoja por página y `/internal/<path>` abre su pantalla (sin hoja daba 404).
 - `ajustes` deja un resultado observable: página «Modos de operación» (`/internal/rest-settings`), form `restaurante-ajustes` → `PUT api://rest-settings/values` 200 con switches, números, textos y listas; al recargar, los campos muestran lo guardado (`GET /rest-settings/effective`). En Postgres los switches y números se guardan como texto JSON («true», «100») y se leen con su tipo.
 - `menu-tactil` deja un resultado observable: `GET /rest-comanda/menu` 200 con categorías (`nombre`, `color`, `imagen`, `platillos`); la página «Tomar pedido» las pinta por categoría.
@@ -107,6 +111,8 @@ La app hace la acción de `agregadores`. Escribe: sí (datos de prueba con purga
 | `subject-restaurante.plano` | `/internal/plano` | admin | abrir el menú Restaurante → Plano | lista con paginador, columnas de estado de cuenta y de servicio | no | sin receta |
 | `subject-restaurante.abrir-cuenta` | `/internal/plano` | admin | clic en una mesa libre → Abrir cuenta | la mesa pasa a Ocupada | sí | sin receta |
 | `subject-restaurante.pedido-qr` | `/api/p/m/subject-restaurante/public/menu` | ninguno | abrir el menú con un QR vigente (`restaurante.menu-publico?t=`), poner cantidades en `restaurante-menu-form` y enviar (JSON) | pedido pendiente en la bandeja | sí | sin receta |
+| `subject-restaurante.menu-qr-html` | `/api/p/m/subject-restaurante/public/menu-qr?t=<QR>` | ninguno | emitir QR de mesa (`POST /rest-qr-token/issue`), abrir el enlace en el navegador, poner cantidades en `#restaurante-menu-qr-form` y «Enviar pedido» (`#restaurante-menu-qr-enviar`) | página «¡Pedido enviado!» (`#restaurante-menu-qr-ok`, 201) y pedido pendiente en la bandeja | sí | sin receta |
+| `subject-restaurante.listas-fuentes` | `/internal/cuenta`, `/internal/cocina`, `/internal/expeditor`, `/internal/todo-el-dia`, `/internal/plano` | admin | abrir cada pantalla con cuentas abiertas | `restaurante-cuentas-lista`, `restaurante-kds-lista`, `restaurante-expeditor-lista`, `restaurante-expeditor-tiempos`, `restaurante-todo-el-dia-lista` y `restaurante-plano-lista` piden `/api/m/subject-restaurante/rest-comanda/…` (sin prefijo duplicado) y traen filas | no | sin receta |
 | `subject-restaurante.hojas-lanzador` | `GET /manifest` → `/internal/cuenta`, `/internal/cocina`, `/internal/expeditor`, `/internal/todo-el-dia`, `/internal/rest-settings` | admin | menú Restaurante → cada entrada | cada ruta abre su pantalla (no 404); 34 hojas `kind: page` en el registro | no | sin receta |
 | `subject-restaurante.ajustes` | `/internal/rest-settings` | admin | menú Restaurante → Modos de operación → cambiar un switch (`field-qr_mesa_activo`) y un número (`field-api_limite_por_minuto`) → «Guardar» (`restaurante-ajustes-guardar`, form `restaurante-ajustes`) | 200; al recargar, el switch sale encendido y el número guardado | sí | sin receta |
 | `subject-restaurante.menu-tactil` | `/internal/tomar-pedido` | admin | menú Restaurante → Tomar pedido | categorías con color y sus platillos (`anchor` `restaurante-menu-categoria`, `restaurante-menu-platillo`) | no | sin receta |
@@ -142,7 +148,7 @@ Base QA y rol semilla para recetas que muten: sin definir; las pruebas automáti
 ## How to get to it (user POV)
 
 - Menú `Restaurante` (`subject:restaurante`): Plano, Cuentas abiertas, Tomar pedido, Cocina y barra, Expeditor, Todo el día, … y Modos de operación. Cada entrada abre `/internal/<path>` gracias a su hoja (`pages[].leaf`).
-- Cliente final: escanea el QR de su mesa y abre el menú público.
+- Cliente final: escanea el QR de su mesa y abre el menú público (lanzador) o la versión HTML simple `/api/p/m/subject-restaurante/public/menu-qr?t=<QR>`.
 
 ## Driving it with arnes
 
@@ -162,4 +168,5 @@ Preconditions:
 - Las páginas internas se abren por su segmento (`/internal/<path>`) y el detalle va en `?id=`: el lanzador no pasa tramos extra de la ruta a la app.
 - Un tiempo 2+ sin marchar no sale en «Cocina y barra»: búscalo en Expeditor o en «Todo el día» (columna «En espera»).
 - Una página sin `leaf` no tiene ruta en el lanzador (404) aunque su spec responda en `GET /pages/<id>`: probar las rutas por el registro, no solo contra la app suelta.
+- En un `nox.page`, fuentes y acciones `api://` van relativas a la app: el lanzador antepone `/api/m/subject-restaurante`; la forma `api://m/subject-restaurante/…` queda duplicada (404) y la lista sale vacía sin error visible. En un `nox.feature-shell` es al revés: va absoluta (`API` de `helpers.kit.ts`).
 - Columnas `json` (jsonb): el plano de datos del núcleo (Bun.SQL) rechaza booleanos y números sueltos; guardarlos codificados (ver `encode_setting_value`).

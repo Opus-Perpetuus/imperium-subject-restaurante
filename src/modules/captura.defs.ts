@@ -5,7 +5,7 @@ import { clamp_curso, curso_marchado } from "../domain/checks.ts";
 import { kds_rows, print_status, touch_menu, type KdsRow } from "../domain/comanda.ts";
 import { avanzar_linea, cursos_en_espera, entregar_listos, expeditor_rows, marchar_curso, tiempos_por_estacion, todo_el_dia } from "../domain/kds.ts";
 import { effective_settings } from "../domain/settings.ts";
-import { API, SLUG, SUBJECT_ID } from "./helpers.kit.ts";
+import { SLUG, SUBJECT_ID } from "./helpers.kit.ts";
 
 // ── Captura de la cuenta (menú táctil, borrador, Confirmar, imprimir) y KDS fase 2 ──
 
@@ -174,7 +174,7 @@ async function cuentas_index(data: KirletDataClient) {
     ),
     nox_view_list({
       anchor: "restaurante-cuentas-lista",
-      source: `${API}/rest-comanda/cuentas`,
+      source: `api://rest-comanda/cuentas`,
       page_size: 25,
       search: "Buscar cuenta o mesa",
       title_key: "folio",
@@ -302,7 +302,7 @@ export async function build_cuenta_page({ url, data }: Pick<KirletPageBuildArgs,
   children.push(
     nox_view_list({
       anchor: "restaurante-cuenta-bitacora",
-      source: `${API}/rest-comanda/${id}/bitacora`,
+      source: `api://rest-comanda/${id}/bitacora`,
       page_size: 10,
       search: false,
       empty: "Sin movimientos",
@@ -357,7 +357,7 @@ export async function build_kds_page({ url, data }: Pick<KirletPageBuildArgs, "u
   children.push(
     nox_view_list({
       anchor: "restaurante-kds-lista",
-      source: `${API}/rest-comanda/kds${station_id ? `?station_id=${encodeURIComponent(station_id)}` : ""}`,
+      source: `api://rest-comanda/kds${station_id ? `?station_id=${encodeURIComponent(station_id)}` : ""}`,
       page_size: 25,
       search: "Buscar cuenta, mesa o platillo",
       title_key: "producto",
@@ -396,7 +396,7 @@ export async function build_expeditor_page({ data }: Pick<KirletPageBuildArgs, "
   children.push(
     nox_view_list({
       anchor: "restaurante-expeditor-lista",
-      source: `${API}/rest-comanda/expeditor`,
+      source: `api://rest-comanda/expeditor`,
       page_size: 25,
       search: "Buscar cuenta, mesa o mesero",
       title_key: "folio",
@@ -419,7 +419,7 @@ export async function build_expeditor_page({ data }: Pick<KirletPageBuildArgs, "
   children.push(
     nox_view_list({
       anchor: "restaurante-expeditor-tiempos",
-      source: `${API}/rest-comanda/kds/tiempos`,
+      source: `api://rest-comanda/kds/tiempos`,
       page_size: 25,
       search: false,
       empty: "Aún no hay platillos entregados",
@@ -441,7 +441,7 @@ export async function build_todo_el_dia_page({ url, data }: Pick<KirletPageBuild
     await station_links(data, "todo-el-dia", station_id, "restaurante-todo-el-dia-estacion"),
     nox_view_list({
       anchor: "restaurante-todo-el-dia-lista",
-      source: `${API}/rest-comanda/kds/todo-el-dia${station_id ? `?station_id=${encodeURIComponent(station_id)}` : ""}`,
+      source: `api://rest-comanda/kds/todo-el-dia${station_id ? `?station_id=${encodeURIComponent(station_id)}` : ""}`,
       page_size: 50,
       search: "Buscar platillo",
       title_key: "producto",

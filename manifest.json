@@ -934,6 +934,13 @@
         ]
       },
       {
+        "pathPrefix": "/public/menu-qr",
+        "access": "anonymous",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "pathPrefix": "/public/pedidos",
         "access": "anonymous",
         "methods": [
