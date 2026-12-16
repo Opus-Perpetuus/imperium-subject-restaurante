@@ -78,7 +78,7 @@ export const captura_routes = define_routes({
     return { data: st };
   },
   "GET /rest-comanda/:id/bitacora": async (ctx) => {
-    const rows = (await audit_of_check(ctx.data, ctx.params.id!)).reverse().map((r) => ({ ...r, cuando: String(r.ocurrio_en ?? "") }));
+    const rows = (await audit_of_check(ctx.data, ctx.params.id!)).reverse().map((r) => ({ ...r, cuando: hora_local(r.ocurrio_en), accion: accion_txt(r.accion) }));
     return list(ctx, rows, (r) => `${r.accion} ${r.usuario ?? ""} ${r.motivo ?? ""}`);
   },
   "POST /rest-comanda/:id/agregar": async (ctx) => ctx.created(await agregar_desde_menu(ctx.data, ctx.actor, ctx.params.id!, await ctx.body())),
@@ -108,6 +108,18 @@ export const captura_routes = define_routes({
 // ── Páginas: KDS por estación, expeditor y «todo el día» ─────────────────────────
 // Viven en cocina.page.ts (UX v2 #512: pestañas, tarjetas con foto y view-list).
 import { build_expeditor_page, build_kds_page, build_todo_el_dia_page, fotos_platillos } from "./cocina.page.ts";
+
+/** Hora local de México (no ISO en UTC): «15/12/2026 19:15». */
+export function hora_local(v: unknown): string {
+  const d = new Date(String(v ?? ""));
+  if (Number.isNaN(d.getTime())) return String(v ?? "");
+  const p = Object.fromEntries(new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d).map((x) => [x.type, x.value]));
+  return p.day + "/" + p.month + "/" + p.year + " " + (p.hour === "24" ? "00" : p.hour) + ":" + p.minute;
+}
+
+const ACCION_TXT: Record<string, string> = { crear: "Cuenta abierta", confirmar: "Pedido confirmado", agregar: "Platillo agregado", modificar: "Platillo modificado", cancelar: "Cancelado", imprimir: "Impreso", cambiar_mesa: "Cambio de mesa", unir: "Cuentas unidas", asignar_mesero: "Mesero asignado", quitar_mesero: "Mesero quitado", precuenta: "Precuenta", cobrar: "Cobro", cerrar: "Cuenta cerrada", facturar: "Facturada", estado: "Cambio de estado", pedido_publico: "Pedido en línea", aceptar_pedido: "Pedido aceptado", rechazar_pedido: "Pedido rechazado", entrega: "Entrega", consumo: "Consumo de insumos", offline: "Sin conexión", lealtad: "Lealtad", propinas: "Propinas", reserva: "Reservación" };
+export const accion_txt = (a: unknown): string => ACCION_TXT[String(a)] ?? String(a ?? "").replace(/_/g, " ");
+
 export { build_expeditor_page, build_kds_page, build_todo_el_dia_page };
 
 export const CAPTURA_PAGES = [

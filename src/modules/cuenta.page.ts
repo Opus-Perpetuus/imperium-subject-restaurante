@@ -9,7 +9,7 @@ import { alerta, boton, buscador, buscar_platillos, campo, columna, enlace, fila
 // Una pantalla corta con pestañas (Menú · Borrador · Comanda · Más · Cobrar). El menú son tarjetas con
 // foto (nox.catalog-grid) y el botón «Agregar» manda el platillo al borrador de la cuenta.
 
-const ESTADO: Record<string, string> = { borrador: "Borrador", pendiente: "Pendiente", en_preparacion: "En preparación", listo: "Listo", entregado: "Entregado", cancelado: "Cancelado" };
+const ESTADO: Record<string, string> = { ocupada: "Ocupada", por_cobrar: "Por cobrar", pagada: "Pagada", cancelada: "Cancelada", unida: "Unida", borrador: "Borrador", pendiente: "Pendiente", en_preparacion: "En preparación", listo: "Listo", entregado: "Entregado", cancelado: "Cancelado" };
 const TONE: Record<string, string> = { borrador: "neutral", pendiente: "warning", en_preparacion: "info", listo: "success", entregado: "neutral", cancelado: "danger" };
 const AVANZAR: Record<string, string> = { pendiente: "Empezar", en_preparacion: "Listo", listo: "Entregar" };
 const curso_txt = (n: number) => (n ? `Tiempo ${n}` : "Sin tiempo");
@@ -188,7 +188,7 @@ export async function build_cuenta_page({ url, data }: Pick<KirletPageBuildArgs,
     enlace("← Cuentas abiertas", ruta(dest.path), "restaurante-cuenta-volver"),
     stats(
       [
-        { label: "Estado", value: ESTADO[String(check.estado_cuenta)] ?? String(check.estado_cuenta).replace("_", " ") },
+        { label: "Estado", value: ESTADO[String(check.estado_cuenta)] ?? String(check.estado_cuenta).replace(/_/g, " ") },
         { label: "Subtotal", value: money(Number(check.subtotal_cents ?? 0)) },
         { label: "En borrador", value: String(borrador.length) },
         { label: "En comanda", value: String(vivas.length) },

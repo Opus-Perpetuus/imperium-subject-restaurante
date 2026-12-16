@@ -1,5 +1,6 @@
 import type { DomainRow, KirletDataClient } from "@opus-perpetuus/imperium-core-kit";
 import { new_id, now_iso } from "@opus-perpetuus/imperium-core-kit";
+import { marca_de_cuenta } from "./marca.ts";
 import type { AccionBitacora } from "./constants.ts";
 
 export type AuditInput = {
@@ -17,6 +18,7 @@ export type AuditInput = {
 export async function audit(data: KirletDataClient, input: AuditInput): Promise<DomainRow> {
   const ts = now_iso();
   return data.insert("rest_audit_log", {
+    ...(await marca_de_cuenta(data, input.check_id)),
     id: new_id("raud"),
     check_id: input.check_id ?? null,
     line_id: input.line_id ?? null,

@@ -1,4 +1,5 @@
 import type { DomainRow, KirletDataClient } from "@opus-perpetuus/imperium-core-kit";
+import { marca_de_fila } from "./marca.ts";
 import { new_id, now_iso } from "@opus-perpetuus/imperium-core-kit";
 import { audit } from "./audit.ts";
 import { CUENTA_ABIERTA, type TipoCuenta, TIPOS_CUENTA } from "./constants.ts";
@@ -322,6 +323,7 @@ export async function add_draft_line(data: KirletDataClient, actor: string | nul
   const mods = input.modifiers ?? [];
   const mods_cents = mods.reduce((s, m) => s + Number(m.precio_cents ?? 0), 0);
   const line = await data.insert(T_LINE, {
+    ...marca_de_fila(check),
     id: new_id("rlin"),
     check_id,
     product_id: input.product_id,
@@ -345,6 +347,7 @@ export async function add_draft_line(data: KirletDataClient, actor: string | nul
   });
   for (const m of mods) {
     await data.insert("rest_line_modifier", {
+      ...marca_de_fila(line),
       id: new_id("rlmo"),
       line_id: line.id,
       modifier_id: m.modifier_id ?? null,

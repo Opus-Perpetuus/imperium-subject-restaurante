@@ -1,4 +1,5 @@
 import type { DomainRow, KirletDataClient } from "@opus-perpetuus/imperium-core-kit";
+import { marca_de_cuenta } from "./marca.ts";
 import { new_id, now_iso } from "@opus-perpetuus/imperium-core-kit";
 import { audit } from "./audit.ts";
 import { get_check, active_waiters, curso_marchado } from "./checks.ts";
@@ -163,6 +164,7 @@ export async function print_order(data: KirletDataClient, actor: string | null, 
     await data.update("rest_check_line", { id: String(l.id) }, { last_printed_snapshot: snaps, updated_at: ts });
   }
   await data.insert("rest_print_log", {
+    ...(await marca_de_cuenta(data, check_id)),
     id: new_id("rprt"),
     check_id,
     documento: DOC,

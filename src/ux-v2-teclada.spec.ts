@@ -57,9 +57,13 @@ describe("cocina, expeditor y todo el día", () => {
     const [ticket] = by(pg, "restaurante-kds-ticket");
     expect(ticket!.component).toBe("nox.card");
     const lineas = by(pg, "restaurante-kds-linea");
-    expect(lineas.every((n) => n.component === "nox.card")).toBe(true);
-    expect(lineas.find((n) => n.text?.includes("Tacos"))!.props!.image_url).toBe(FOTO);
-    expect(lineas.find((n) => n.text?.includes("Agua"))!.props!.image_url).toBeUndefined();
+    expect(lineas.length).toBe(2);
+    expect(lineas.every((n) => n.component === "nox.toolbar")).toBe(true);
+    const minis = by(pg, "restaurante-kds-miniatura");
+    expect(minis.length).toBe(1);
+    expect(String(minis[0]!.props!.html)).toContain(FOTO);
+    expect(String(minis[0]!.props!.html)).toContain('width="44"');
+    expect(walk(pg).some((n) => n.component === "nox.card" && n.props?.image_url)).toBe(false);
     expect(by(pg, "restaurante-kds-lista").length).toBe(0);
     const [empezar] = by(pg, "restaurante-kds-avanzar");
     expect((await click(empezar!)).json.data.estado_linea).toBe("en_preparacion");

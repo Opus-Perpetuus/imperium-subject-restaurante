@@ -87,7 +87,7 @@ export function buscador(href: string, value: string): NoxUiNode {
 export const SUBJECT_OWNER = "subject-restaurante";
 export const md = (content: string): NoxUiNode => ({ component: "nox.markdown-view", props: { content } }) as NoxUiNode;
 export const alerta = (text: string, tone = "info"): NoxUiNode => ({ component: "nox.alert", props: { tone, text }, text }) as NoxUiNode;
-export const fila = (children: NoxUiNode[], anchor?: string): NoxUiNode => ({ component: "nox.stack", props: { direction: "row", wrap: true, gap: "sm", ...(anchor ? { anchor } : {}) }, children }) as NoxUiNode;
+export const fila = (children: NoxUiNode[], anchor?: string): NoxUiNode => ({ component: "nox.toolbar", props: { ...(anchor ? { anchor } : {}) }, children }) as NoxUiNode;
 export const columna = (children: NoxUiNode[], anchor?: string): NoxUiNode => ({ component: "nox.stack", props: { direction: "column", gap: "sm", ...(anchor ? { anchor } : {}) }, children }) as NoxUiNode;
 export const enlace = (text: string, to: string, anchor: string): NoxUiNode => ({ component: "nox.link", props: { href: to, text, anchor }, text }) as NoxUiNode;
 export const insignia = (text: string, tone: string): NoxUiNode => ({ component: "nox.badge", props: { text, tone }, text }) as NoxUiNode;

@@ -1,4 +1,5 @@
 import type { DomainRow, KirletDataClient } from "@opus-perpetuus/imperium-core-kit";
+import { marca_de_fila } from "./marca.ts";
 import { new_id, now_iso } from "@opus-perpetuus/imperium-core-kit";
 import { audit } from "./audit.ts";
 import { add_draft_line, clamp_curso, get_open_check, recompute_check, remove_draft_line, update_line } from "./checks.ts";
@@ -135,7 +136,7 @@ export async function editar_linea(data: KirletDataClient, actor: string | null,
       const ts = now_iso();
       for (const m of current) await data.delete("rest_line_modifier", { id: String(m.id) });
       for (const m of mods) {
-        await data.insert("rest_line_modifier", { id: new_id("rlmo"), line_id, ...m, created_by: actor, updated_by: actor, created_at: ts, updated_at: ts });
+        await data.insert("rest_line_modifier", { ...marca_de_fila(line), id: new_id("rlmo"), line_id, ...m, created_by: actor, updated_by: actor, created_at: ts, updated_at: ts });
       }
       const fresh = (await data.findOne("rest_check_line", { id: line_id })) ?? updated;
       updated =
