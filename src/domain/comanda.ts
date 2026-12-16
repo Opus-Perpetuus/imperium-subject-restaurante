@@ -214,6 +214,7 @@ export type KdsRow = {
   check_id: string;
   folio: string;
   mesa: string | null;
+  product_id: string;
   producto: string;
   cantidad: number;
   notas: string;
@@ -253,6 +254,7 @@ export async function kds_rows(data: KirletDataClient, opts: { station_id?: stri
       check_id: String(l.check_id),
       folio: String(c.folio),
       mesa: c.table_id ? (tables.get(String(c.table_id)) ?? null) : null,
+      product_id: String(l.product_id ?? ""),
       producto: String(l.product_name ?? l.product_id),
       cantidad: Number(l.cantidad),
       notas: String(l.notas ?? ""),

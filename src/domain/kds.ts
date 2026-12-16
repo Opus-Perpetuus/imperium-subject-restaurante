@@ -139,7 +139,7 @@ export async function expeditor_rows(data: KirletDataClient, opts: { branch_id?:
   return out.sort((a, b) => Number(b.listo_para_servir) - Number(a.listo_para_servir) || b.minutos - a.minutos);
 }
 
-export type TodoElDiaRow = { id: string; producto: string; estacion: string; pendientes: number; en_preparacion: number; por_hacer: number; en_espera: number; cuentas: number };
+export type TodoElDiaRow = { id: string; product_id: string; producto: string; estacion: string; pendientes: number; en_preparacion: number; por_hacer: number; en_espera: number; cuentas: number };
 
 /** «Todo el día» (all-day): cuánto hay que preparar de cada platillo, sumando todas las cuentas. */
 export async function todo_el_dia(data: KirletDataClient, opts: { station_id?: string; branch_id?: string } = {}): Promise<TodoElDiaRow[]> {
@@ -158,7 +158,7 @@ export async function todo_el_dia(data: KirletDataClient, opts: { station_id?: s
     const producto = `${String(l.product_name ?? l.product_id)}${m ? ` (${m})` : ""}`;
     const estacion = l.station_id ? (stations.get(String(l.station_id)) ?? "") : "General";
     const key = `${estacion}|${producto}`;
-    const row = agg.get(key) ?? { id: key, producto, estacion, pendientes: 0, en_preparacion: 0, por_hacer: 0, en_espera: 0, cuentas: 0, _cuentas: new Set<string>() };
+    const row = agg.get(key) ?? { id: key, product_id: String(l.product_id ?? ""), producto, estacion, pendientes: 0, en_preparacion: 0, por_hacer: 0, en_espera: 0, cuentas: 0, _cuentas: new Set<string>() };
     const qty = Number(l.cantidad);
     if (!curso_marchado(c, Number(l.curso ?? 0))) row.en_espera += qty;
     else if (st === "pendiente") row.pendientes += qty;

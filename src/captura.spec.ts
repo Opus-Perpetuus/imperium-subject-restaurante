@@ -242,7 +242,10 @@ describe("KDS fase 2: estados por línea, tiempos, expeditor y todo el día", ()
     await click(api, btns[0]!);
     pg = await page(api, "restaurante.kds", `?station_id=${barra.id}`);
     expect(nodes(pg, "restaurante-kds-linea").length).toBe(1);
-    expect(nodes(pg, "restaurante-kds-lista")[0]!.props!.source).toContain(`station_id=${barra.id}`);
+    // UX v2 (#512): la lista completa va en su pestaña «Lista» (?vista=lista), no debajo de los tickets.
+    expect(nodes(pg, "restaurante-kds-lista").length).toBe(0);
+    const lista = await page(api, "restaurante.kds", `?station_id=${barra.id}&vista=lista`);
+    expect(nodes(lista, "restaurante-kds-lista")[0]!.props!.source).toContain(`station_id=${barra.id}`);
     const all = (await api.call("GET", "/rest-comanda/kds/todo-el-dia")).json.data;
     expect(all.find((r: any) => r.producto === "Tacos al pastor")).toMatchObject({ por_hacer: 3, cuentas: 2 });
     const td = await page(api, "restaurante.todo-el-dia");

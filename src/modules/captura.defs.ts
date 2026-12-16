@@ -97,7 +97,8 @@ export const captura_routes = define_routes({
   },
   "GET /rest-comanda/kds/todo-el-dia": async (ctx) => {
     const rows = await todo_el_dia(ctx.data, { station_id: ctx.query.get("station_id") || undefined, branch_id: ctx.query.get("branch_id") || undefined });
-    return list(ctx, rows, (r) => `${r.producto} ${r.estacion}`);
+    const fotos = await fotos_platillos();
+    return list(ctx, rows.map((r) => ({ ...r, imagen: fotos.get(r.product_id) ?? "" })), (r) => `${r.producto} ${r.estacion}`);
   },
   "GET /rest-comanda/kds/tiempos": async (ctx) => list(ctx, await tiempos_por_estacion(ctx.data), (r) => r.estacion),
 });
@@ -105,145 +106,9 @@ export const captura_routes = define_routes({
 // La página de la cuenta (pestañas Menú, Borrador, Comanda…) vive en cuenta.page.ts (#512).
 
 // ── Páginas: KDS por estación, expeditor y «todo el día» ─────────────────────────
-
-async function station_links(data: KirletDataClient, path: string, current: string, anchor: string): Promise<NoxUiNode> {
-  const stations = (await data.findMany("rest_station", { limit: 500 })).filter((s) => s.is_active !== false).sort((a, b) => Number(a.orden ?? 0) - Number(b.orden ?? 0));
-  return row(
-    [link(current ? "Todas" : "● Todas", href(path), anchor), ...stations.map((s) => link(current === s.id ? `● ${s.name}` : String(s.name), href(path, { station_id: String(s.id) }), anchor))],
-    `${anchor}s`,
-  );
-}
-
-function kds_ticket(rows: KdsRow[]): NoxUiNode {
-  const first = rows[0]!;
-  const max = Math.max(...rows.map((r) => r.minutos));
-  const kids: NoxUiNode[] = [md(`#### ${first.mesa ? `Mesa ${first.mesa}` : "Sin mesa"} · ${first.folio} · ${max} min`)];
-  for (const r of rows) {
-    const text = [`**${r.cantidad} × ${r.producto}**`, r.curso ? curso_txt(r.curso) : "", r.modificadores ? `+ ${r.modificadores}` : "", r.notas ? `_${r.notas}_` : "", r.aviso ? `**${r.aviso}**` : "", `${r.minutos} min`].filter(Boolean).join(" · ");
-    const btn = r.aviso === "CANCELADO" ? action("Enterado", "POST", `rest-comanda/kds/${r.id}/descartar`, "restaurante-kds-descartar") : action(AVANZAR[r.estado_linea] ?? "Avanzar", "POST", `rest-comanda/linea/${r.id}/avanzar`, "restaurante-kds-avanzar");
-    kids.push(row([badge(r.aviso === "CANCELADO" ? "Cancelado" : (ESTADO[r.estado_linea] ?? r.estado_linea), r.aviso === "CANCELADO" ? "danger" : (TONE[r.estado_linea] ?? "neutral")), md(text), btn], "restaurante-kds-linea"));
-  }
-  return col(kids, "restaurante-kds-ticket");
-}
-
-export async function build_kds_page({ url, data }: Pick<KirletPageBuildArgs, "url" | "data">) {
-  const station_id = url?.searchParams.get("station_id") ?? "";
-  const settings = await effective_settings(data, "");
-  const children: NoxUiNode[] = [
-    row([link("Expeditor", href("expeditor"), "restaurante-ir-expeditor"), link("Todo el día", href("todo-el-dia", { station_id: station_id || null }), "restaurante-ir-todo-el-dia"), link("Cuentas", href("cuenta"), "restaurante-ir-cuentas")]),
-    await station_links(data, "cocina", station_id, "restaurante-kds-estacion"),
-  ];
-  if (settings.cocina_usa_sistema === "papel") children.push(alert("La cocina trabaja solo con papel (Ajustes): la pantalla queda vacía.", "warning"));
-  const rows = await kds_rows(data, { station_id: station_id || undefined });
-  const by = new Map<string, KdsRow[]>();
-  for (const r of rows.filter((x) => x.estado_linea !== "listo" || x.aviso)) by.set(r.check_id, [...(by.get(r.check_id) ?? []), r]);
-  if (!by.size) children.push(md("_Nada por preparar._"));
-  for (const group of [...by.values()].sort((a, b) => Math.max(...b.map((r) => r.minutos)) - Math.max(...a.map((r) => r.minutos)))) children.push(kds_ticket(group));
-  children.push(md("### Todas las líneas"));
-  children.push(
-    nox_view_list({
-      anchor: "restaurante-kds-lista",
-      source: `api://rest-comanda/kds${station_id ? `?station_id=${encodeURIComponent(station_id)}` : ""}`,
-      page_size: 25,
-      search: "Buscar cuenta, mesa o platillo",
-      title_key: "producto",
-      empty: "No hay platillos pendientes",
-      columns: [
-        { key: "folio", label: "Cuenta", mobile: true },
-        { key: "mesa", label: "Mesa", mobile: true },
-        { key: "producto", label: "Platillo", mobile: true },
-        { key: "cantidad", label: "Cant.", mobile: true },
-        { key: "curso", label: "Tiempo" },
-        { key: "notas", label: "Notas" },
-        { key: "modificadores", label: "Modificadores" },
-        { key: "estacion", label: "Estación" },
-        { key: "estado_linea", label: "Estado", mobile: true },
-        { key: "aviso", label: "Aviso", mobile: true },
-        { key: "minutos", label: "Min.", mobile: true },
-      ],
-    }),
-  );
-  return page("restaurante.kds", "Cocina y barra", "Toca el botón de cada platillo: Empezar → Listo; lo listo pasa al expeditor", children);
-}
-
-export async function build_expeditor_page({ data }: Pick<KirletPageBuildArgs, "url" | "data">) {
-  const rows = await expeditor_rows(data);
-  const children: NoxUiNode[] = [row([link("Cocina", href("cocina"), "restaurante-ir-cocina"), link("Todo el día", href("todo-el-dia"), "restaurante-ir-todo-el-dia"), link("Cuentas", href("cuenta"), "restaurante-ir-cuentas")])];
-  const actionable = rows.filter((r) => r.listos || r.siguiente_curso);
-  if (!actionable.length) children.push(md("_Nada que entregar ni tiempos en espera._"));
-  for (const r of actionable) {
-    const btns: NoxUiNode[] = [];
-    if (r.listos) btns.push(action(`Entregar ${r.listos} listo${r.listos > 1 ? "s" : ""}`, "POST", `rest-comanda/${r.check_id}/entregar-listos`, "restaurante-expeditor-entregar"));
-    if (r.siguiente_curso) btns.push(action(`Marchar ${curso_txt(r.siguiente_curso).toLowerCase()}`, "POST", `rest-comanda/${r.check_id}/marchar`, "restaurante-expeditor-marchar", { body: { curso: r.siguiente_curso } }));
-    children.push(
-      col([md(`#### ${r.mesa ? `Mesa ${r.mesa}` : ""} · ${r.folio} · ${r.estado}${r.listo_para_servir ? " ✔" : ""}`), md(`${r.estaciones || "—"}${r.cursos_en_espera ? ` · En espera: ${r.cursos_en_espera}` : ""} · ${r.minutos} min`), row(btns)], "restaurante-expeditor-cuenta"),
-    );
-  }
-  children.push(
-    nox_view_list({
-      anchor: "restaurante-expeditor-lista",
-      source: `api://rest-comanda/expeditor`,
-      page_size: 25,
-      search: "Buscar cuenta, mesa o mesero",
-      title_key: "folio",
-      empty: "No hay cuentas en cocina",
-      columns: [
-        { key: "folio", label: "Cuenta", mobile: true },
-        { key: "mesa", label: "Mesa", mobile: true },
-        { key: "estado", label: "Estado", mobile: true },
-        { key: "estaciones", label: "Por estación" },
-        { key: "pendientes", label: "Pend." },
-        { key: "en_preparacion", label: "Prep." },
-        { key: "listos", label: "Listos", mobile: true },
-        { key: "cursos_en_espera", label: "Tiempos en espera", mobile: true },
-        { key: "meseros", label: "Meseros" },
-        { key: "minutos", label: "Min.", mobile: true },
-      ],
-    }),
-  );
-  children.push(md("### Tiempos promedio por estación"));
-  children.push(
-    nox_view_list({
-      anchor: "restaurante-expeditor-tiempos",
-      source: `api://rest-comanda/kds/tiempos`,
-      page_size: 25,
-      search: false,
-      empty: "Aún no hay platillos entregados",
-      columns: [
-        { key: "estacion", label: "Estación", mobile: true },
-        { key: "platillos", label: "Platillos", mobile: true },
-        { key: "min_preparacion", label: "Min. a listo", mobile: true },
-        { key: "min_entrega", label: "Min. a entregado", mobile: true },
-      ],
-    }),
-  );
-  return page("restaurante.expeditor", "Expeditor", "Qué cuenta está lista para servir, qué falta por estación y qué tiempos esperan", children);
-}
-
-export async function build_todo_el_dia_page({ url, data }: Pick<KirletPageBuildArgs, "url" | "data">) {
-  const station_id = url?.searchParams.get("station_id") ?? "";
-  return page("restaurante.todo-el-dia", "Todo el día", "Cuánto hay que preparar de cada platillo, sumando todas las cuentas", [
-    row([link("Cocina", href("cocina", { station_id: station_id || null }), "restaurante-ir-cocina"), link("Expeditor", href("expeditor"), "restaurante-ir-expeditor")]),
-    await station_links(data, "todo-el-dia", station_id, "restaurante-todo-el-dia-estacion"),
-    nox_view_list({
-      anchor: "restaurante-todo-el-dia-lista",
-      source: `api://rest-comanda/kds/todo-el-dia${station_id ? `?station_id=${encodeURIComponent(station_id)}` : ""}`,
-      page_size: 50,
-      search: "Buscar platillo",
-      title_key: "producto",
-      empty: "Nada por preparar",
-      columns: [
-        { key: "producto", label: "Platillo", mobile: true },
-        { key: "por_hacer", label: "Por hacer", mobile: true },
-        { key: "pendientes", label: "Sin empezar" },
-        { key: "en_preparacion", label: "En preparación" },
-        { key: "en_espera", label: "En espera (tiempos)", mobile: true },
-        { key: "estacion", label: "Estación" },
-        { key: "cuentas", label: "Cuentas" },
-      ],
-    }),
-  ]);
-}
+// Viven en cocina.page.ts (UX v2 #512: pestañas, tarjetas con foto y view-list).
+import { build_expeditor_page, build_kds_page, build_todo_el_dia_page, fotos_platillos } from "./cocina.page.ts";
+export { build_expeditor_page, build_kds_page, build_todo_el_dia_page };
 
 export const CAPTURA_PAGES = [
   { id: "restaurante.cuenta", path: "cuenta", permission: READ, build: build_cuenta_page },
