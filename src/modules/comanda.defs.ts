@@ -1,8 +1,9 @@
-import { define_module, define_routes, nox_view_list_page, nox_view_list_query, type NoxUiNode } from "@opus-perpetuus/imperium-core-kit";
+import { define_module, define_routes, nox_view_list_page, nox_view_list_query } from "@opus-perpetuus/imperium-core-kit";
 import { audit_of_check } from "../domain/audit.ts";
-import { kds_dismiss_cancelled, kds_rows, preview_order, print_order, print_status, touch_menu, type MenuCategory } from "../domain/comanda.ts";
-import { API, SLUG, SUBJECT_ID } from "./helpers.kit.ts";
-import { build_kds_page, CAPTURA_PAGES, captura_routes, href } from "./captura.defs.ts";
+import { kds_dismiss_cancelled, kds_rows, preview_order, print_order, print_status, touch_menu } from "../domain/comanda.ts";
+import { SLUG } from "./helpers.kit.ts";
+import { build_kds_page, CAPTURA_PAGES, captura_routes } from "./captura.defs.ts";
+import { build_tomar_pedido_page } from "./cuenta.page.ts";
 
 const comanda_routes = define_routes({
   "GET /rest-comanda/menu": async (ctx) => ({ data: await touch_menu(ctx.query.get("branch_id") ?? "", ctx.data) }),
@@ -30,43 +31,13 @@ const comanda_routes = define_routes({
   "POST /rest-comanda/kds/:id/descartar": async (ctx) => ({ data: await kds_dismiss_cancelled(ctx.data, ctx.actor, ctx.params.id!) }),
 });
 
-export function menu_nodes(menu: MenuCategory[]): NoxUiNode[] {
-  const out: NoxUiNode[] = [];
-  for (const c of menu) {
-    out.push({ component: "nox.markdown-view", props: { content: `### ${c.nombre}` } } as NoxUiNode);
-    out.push({
-      component: "nox.stack",
-      props: { direction: "row", wrap: true, gap: "sm", anchor: "restaurante-menu-categoria" },
-      children: c.platillos.map(
-        (p) =>
-          ({
-            component: "nox.badge",
-            props: { text: `${p.name} · $${(p.price_cents / 100).toFixed(2)}`, color: c.color, anchor: "restaurante-menu-platillo" },
-            text: `${p.name} · $${(p.price_cents / 100).toFixed(2)}`,
-          }) as NoxUiNode,
-      ),
-    } as NoxUiNode);
-  }
-  return out;
-}
-
 const MENU_PAGE = {
   id: "restaurante.menu-tactil",
   path: "tomar-pedido",
   permission: `subject.${SLUG}.rest-comanda.read`,
-  build: async () => ({
-    id: "restaurante.menu-tactil",
-    owner: SUBJECT_ID,
-    title: "Tomar pedido",
-    page: {
-      component: "nox.page",
-      props: { title: "Tomar pedido", subtitle: "Menú por categorías: agrega al borrador y confirma para mandar a cocina (no imprime solo)" },
-      children: [
-        { component: "nox.link", props: { href: href("cuenta"), text: "Abrir o elegir una cuenta para capturar", anchor: "restaurante-ir-cuentas" }, text: "Abrir o elegir una cuenta para capturar" } as NoxUiNode,
-        ...menu_nodes(await touch_menu("")),
-      ],
-    },
-  }),
+  // UX v2 (#512): sin cuenta, elegir o abrir una (pestañas) y ver el menú con fotos; con `?id=`, la captura
+  // de esa cuenta abierta en el menú (tarjetas con foto y «Agregar»). Vive en cuenta.page.ts.
+  build: build_tomar_pedido_page,
 };
 
 const KDS_PAGE = {

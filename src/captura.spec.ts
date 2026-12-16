@@ -90,43 +90,88 @@ describe("captura: menú táctil → borrador → Confirmar", () => {
     expect(p.lineas[0].marca).toBe("CAMBIO");
   });
 
-  test("la página de la cuenta: tocar, confirmar e imprimir por estación desde sus botones", async () => {
+  test("la página de la cuenta (pestañas): tarjetas con foto, agregar, confirmar e imprimir por estación", async () => {
     const { api, check, cocina, barra } = await setup();
-    let pg = await page(api, "restaurante.cuenta", `?id=${check.id}&curso=1`);
-    const platillos = nodes(pg, "restaurante-cuenta-platillo");
+    // Menú: pestañas de categoría + catalog-grid con precio, botón «Agregar» y tiempo.
+    let pg = await page(api, "restaurante.cuenta", `?id=${check.id}&tab=menu&curso=1`);
+    expect(nodes(pg, "restaurante-cuenta-pestanas")[0]!.component).toBe("nox.tabs");
+    expect(nodes(pg, "restaurante-menu-categorias")[0]!.props!.items.length).toBe(3);
+    const platillos: Node[] = [];
+    for (const cat of nodes(pg, "restaurante-menu-categorias")[0]!.props!.items) {
+      const p = await page(api, "restaurante.cuenta", `?id=${check.id}&tab=menu&curso=1&cat=${encodeURIComponent(cat.id)}`);
+      const [grid] = nodes(p, "restaurante-menu-tarjetas");
+      expect(grid!.component).toBe("nox.catalog-grid");
+      for (const it of grid!.props!.items) {
+        expect(it.price_label).toMatch(/^\$/);
+        platillos.push({ component: "nox.button", props: { ...it, anchor: it.action_anchor } });
+      }
+    }
     expect(platillos.length).toBe(3);
-    expect(platillos.every((b) => b.component === "nox.button" && b.props!.body.curso === 1)).toBe(true);
+    expect(platillos.every((b) => b.props!.method === "POST" && b.props!.action.startsWith("api://rest-comanda/") && b.props!.body.curso === 1)).toBe(true);
     for (const b of platillos) expect((await click(api, b)).status).toBe(201);
-    pg = await page(api, "restaurante.cuenta", `?id=${check.id}`);
+    // Borrador: una tarjeta por línea; editar solo se abre con ?edit=
+    pg = await page(api, "restaurante.cuenta", `?id=${check.id}&tab=borrador`);
     expect(nodes(pg, "restaurante-cuenta-borrador-linea").length).toBe(3);
-    expect(nodes(pg, "restaurante-cuenta-linea-editar").length).toBe(3);
+    expect(nodes(pg, "restaurante-cuenta-linea-editar").length).toBe(0);
+    const linea = (await api.call("GET", `/rest-comanda/${check.id}/captura`)).json.data.borrador[0];
+    expect(nodes(await page(api, "restaurante.cuenta", `?id=${check.id}&tab=borrador&edit=${linea.id}`), "restaurante-cuenta-linea-editar").length).toBe(1);
     expect(nodes(pg, "restaurante-cuenta-imprimir").length).toBe(0);
     const [confirmar] = nodes(pg, "restaurante-cuenta-confirmar");
     expect((await click(api, confirmar!)).status).toBe(200);
     expect((await api.call("GET", "/rest-print-log")).json.data.length).toBe(0);
-    pg = await page(api, "restaurante.cuenta", `?id=${check.id}`);
+    // Comanda e impresión en su pestaña
+    pg = await page(api, "restaurante.cuenta", `?id=${check.id}&tab=borrador`);
     expect(nodes(pg, "restaurante-cuenta-confirmar").length).toBe(0);
+    pg = await page(api, "restaurante.cuenta", `?id=${check.id}&tab=comanda`);
     expect(nodes(pg, "restaurante-cuenta-comanda-linea").length).toBe(3);
+    pg = await page(api, "restaurante.cuenta", `?id=${check.id}&tab=mas`);
     const prints = nodes(pg, "restaurante-cuenta-imprimir");
     expect(prints.map((b) => b.text).sort()).toEqual(["Imprimir Barra (1)", "Imprimir Cocina (2)"]);
     const barra_btn = prints.find((b) => b.props!.body.station_id === barra.id)!;
     const r = await click(api, barra_btn);
     expect(r.json.data.lineas.map((l: any) => l.marca)).toEqual(["NUEVO"]);
-    pg = await page(api, "restaurante.cuenta", `?id=${check.id}`);
+    pg = await page(api, "restaurante.cuenta", `?id=${check.id}&tab=mas`);
     expect(nodes(pg, "restaurante-cuenta-imprimir").map((b) => b.text).sort()).toEqual(["Imprimir Cocina (2)", "Reimprimir Barra"]);
-    expect(nodes(pg, "restaurante-cuenta-linea-cancelar").length).toBe(3);
     expect(nodes(pg, "restaurante-cuenta-bitacora")[0]!.component).toBe("nox.view-list");
+    const lin = (await api.call("GET", `/rest-comanda/${check.id}/captura`)).json.data.comanda[0];
+    pg = await page(api, "restaurante.cuenta", `?id=${check.id}&tab=comanda&edit=${lin.id}`);
+    expect(nodes(pg, "restaurante-cuenta-linea-cancelar").length).toBe(1);
     void cocina;
   });
 
-  test("sin id: abrir cuenta con mesa libre y lista de cuentas abiertas que abre la captura", async () => {
+  test("UX v2: la cuenta abre en Menú; el menú busca y sin foto muestra la categoría; cuenta cerrada solo lectura", async () => {
+    const { api, check } = await setup();
+    const pg = await page(api, "restaurante.cuenta", `?id=${check.id}`);
+    expect(nodes(pg, "restaurante-menu-tarjetas")[0]!.component).toBe("nox.catalog-grid");
+    const q = await page(api, "restaurante.cuenta", `?id=${check.id}&tab=menu&q=taco`);
+    expect(nodes(q, "restaurante-menu-tarjetas")[0]!.props!.items.map((i: any) => i.title)).toEqual(["Tacos al pastor"]);
+    expect(nodes(q, "restaurante-menu-tarjetas")[0]!.props!.items[0].badge).toBeTruthy();
+    expect(nodes(pg, "restaurante-menu-buscar")[0]!.component).toBe("nox.search");
+    // «Tomar pedido» con cuenta = la misma captura en su propia página; sin cuenta, pestañas y menú de lectura
+    const tp = await page(api, "restaurante.menu-tactil", `?id=${check.id}`);
+    expect(nodes(tp, "restaurante-menu-tarjetas")[0]!.props!.items.every((i: any) => i.action)).toBe(true);
+    const sin = await page(api, "restaurante.menu-tactil", "?tab=menu");
+    const grid = nodes(sin, "restaurante-menu-tarjetas")[0]!;
+    expect(grid.props!.items.length).toBeGreaterThan(0);
+    expect(grid.props!.items.some((i: any) => i.action)).toBe(false);
+    expect(nodes(await page(api, "restaurante.menu-tactil"), "restaurante-cuentas-lista")[0]!.component).toBe("nox.view-list");
+    expect(nodes(await page(api, "restaurante.menu-tactil", "?tab=abrir"), "restaurante-cuenta-abrir")[0]!.props!.then).toBe("restaurante.menu-tactil?id={id}");
+    await api.call("POST", `/rest-check/${check.id}/state`, { estado: "cancelada", motivo: "prueba" });
+    const cerrada = await page(api, "restaurante.cuenta", `?id=${check.id}&tab=menu`);
+    expect(JSON.stringify(cerrada)).toContain("solo lectura");
+    expect(nodes(cerrada, "restaurante-menu-tarjetas").length).toBe(0);
+  });
+
+  test("sin id: pestaña Abrir cuenta con mesa libre y lista de cuentas abiertas que abre la captura", async () => {
     const { api, t1, t2 } = await setup();
-    const pg = await page(api, "restaurante.cuenta");
+    const pg = await page(api, "restaurante.cuenta", "?tab=abrir");
+    expect(nodes(pg, "restaurante-cuentas-pestanas")[0]!.component).toBe("nox.tabs");
     const [f] = nodes(pg, "restaurante-cuenta-abrir");
     expect(f!.props!.then).toBe("restaurante.cuenta?id={id}");
     const mesa = f!.children!.find((c) => c.props?.name === "table_id")!;
     expect(mesa.props!.options.map((o: any) => o.value)).toEqual([t2.id, expect.any(String)]);
     expect(mesa.props!.options.some((o: any) => o.value === t1.id)).toBe(false);
+    expect(nodes(await page(api, "restaurante.cuenta"), "restaurante-cuentas-lista")[0]!.component).toBe("nox.view-list");
     const lista = await api.call("GET", "/rest-comanda/cuentas");
     expect(lista.json.total).toBe(1);
     expect(lista.json.data[0]._href).toMatch(/^\/internal\/cuenta\?id=/);
@@ -225,9 +270,10 @@ describe("acciones de botones y formularios", () => {
     const found: string[] = [];
     const walk = (n: Node) => {
       if ((n.component === "nox.button" || n.component === "nox.form") && n.props?.action) found.push(String(n.props.action));
+      if (n.component === "nox.catalog-grid") for (const it of n.props?.items ?? []) if (it.action) found.push(String(it.action));
       (n.children ?? []).forEach(walk);
     };
-    for (const [id, q] of [["restaurante.cuenta", `?id=${check.id}`], ["restaurante.cuenta", ""], ["restaurante.kds", ""], ["restaurante.expeditor", ""], ["restaurante.rest-settings", ""], ["restaurante.cortes-caja", ""]] as const) {
+    for (const [id, q] of [["restaurante.cuenta", `?id=${check.id}`], ["restaurante.cuenta", `?id=${check.id}&tab=borrador`], ["restaurante.menu-tactil", `?id=${check.id}`], ["restaurante.cuenta", ""], ["restaurante.kds", ""], ["restaurante.expeditor", ""], ["restaurante.rest-settings", ""], ["restaurante.cortes-caja", ""]] as const) {
       const r = await api.call("GET", `/pages/${id}${q}`);
       if (r.status === 200) walk(r.json.page);
     }
