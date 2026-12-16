@@ -1,4 +1,4 @@
-import { build_feature_shell_page, define_module, define_routes, nox_view_list_page, nox_view_list_query } from "@opus-perpetuus/imperium-core-kit";
+import { define_module, define_routes, nox_view_list, nox_view_list_page, nox_view_list_query, type KirletDataClient, type NoxUiNode } from "@opus-perpetuus/imperium-core-kit";
 import { abrir_caja, caja_actual, cerrar_caja, movimiento_caja } from "../domain/caja.ts";
 import { anular_pago, aplicar_lista, division, documento, imprimir_documento, pagar, precuenta, price_in_list, resumen, type DivisionModo } from "../domain/cobro.ts";
 import { asignar_cliente, cobrar_y_facturar, estado_factura, facturar_un_clic, solicitar_factura } from "../domain/factura.ts";
@@ -10,6 +10,11 @@ import { rule_error } from "../domain/errors.ts";
 import { rest_cash_tables, rest_price_list_tables } from "../tables.cobro.ts";
 import { rest_tip_tables } from "../tables.fase23.ts";
 import { API, SLUG, SUBJECT_ID, crud_module } from "./helpers.kit.ts";
+import { pago_de_form } from "./cobrar-tab.page.ts";
+import { stats, tabs, ruta, alerta } from "../ui/nodes.ts";
+
+const pesos = (c: unknown) => (c === null || c === undefined || c === "" ? "—" : `$${(Number(c) / 100).toFixed(2)}`);
+const fecha = (v: unknown) => String(v ?? "").replace("T", " ").slice(0, 16);
 
 const tipo_doc = (v: string | null | undefined) => {
   if (v !== "precuenta" && v !== "ticket_venta") throw rule_error("documento_invalido", "Documento: precuenta o ticket_venta", 400);
@@ -39,7 +44,9 @@ const cobro_routes = define_routes({
   "GET /rest-cobro/caja/actual": async (ctx) => ({ data: await caja_actual(ctx.data, ctx.query.get("branch_id") ?? "") }),
   "GET /rest-cobro/caja/historial": async (ctx) => {
     const { page, page_size } = nox_view_list_query(ctx.query);
-    const rows = (await ctx.data.findMany("rest_cash_session", { limit: 5000 })).sort((a, b) => String(b.abierta_en).localeCompare(String(a.abierta_en)));
+    const rows = (await ctx.data.findMany("rest_cash_session", { limit: 5000 }))
+      .sort((a, b) => String(b.abierta_en).localeCompare(String(a.abierta_en)))
+      .map((r) => ({ ...r, _id: String(r.id), apertura: fecha(r.abierta_en), fondo: pesos(r.fondo_inicial_cents), esperado: pesos(r.esperado_efectivo_cents), contado: pesos(r.contado_cents), diferencia: pesos(r.diferencia_cents) }));
     const out = nox_view_list_page(rows, page, page_size);
     return { data: out.data, total: out.total, total_elementos: out.total };
   },
@@ -62,12 +69,12 @@ const cobro_routes = define_routes({
   }),
   "GET /rest-cobro/reportes/utilidad/lista": async (ctx) => {
     const { page, page_size } = nox_view_list_query(ctx.query);
-    const out = nox_view_list_page((await utilidad(ctx.data, rango(ctx))).filas.map((f, i) => ({ id: `${f.periodo}|${f.clave}|${i}`, ...f })), page, page_size);
+    const out = nox_view_list_page((await utilidad(ctx.data, rango(ctx))).filas.map((f, i) => ({ id: `${f.periodo}|${f.clave}|${i}`, _id: `${f.periodo}|${f.clave}|${i}`, ...f, ventas: pesos(f.ventas_cents), costo: pesos(f.costo_cents), utilidad: pesos(f.utilidad_cents), margen: f.margen_pct === null ? "—" : `${f.margen_pct}%` })), page, page_size);
     return { data: out.data, total: out.total, total_elementos: out.total };
   },
   "GET /rest-cobro/reportes/consolidado/lista": async (ctx) => {
     const { page, page_size } = nox_view_list_query(ctx.query);
-    const rows = (await consolidado(ctx.data, { periodo: ctx.query.get("periodo") ?? undefined, desde: ctx.query.get("desde") ?? undefined, hasta: ctx.query.get("hasta") ?? undefined })).filas.map((f, i) => ({ id: `${f.periodo}|${f.branch_id}|${i}`, ...f, formas: undefined }));
+    const rows = (await consolidado(ctx.data, { periodo: ctx.query.get("periodo") ?? undefined, desde: ctx.query.get("desde") ?? undefined, hasta: ctx.query.get("hasta") ?? undefined })).filas.map((f, i) => ({ id: `${f.periodo}|${f.branch_id}|${i}`, _id: `${f.periodo}|${f.branch_id}|${i}`, ...f, formas: undefined, ventas: pesos(f.ventas_cents), utilidad: pesos(f.utilidad_cents), promedio: pesos(f.ticket_promedio_cents), propinas: pesos(f.propinas_cents) }));
     const out = nox_view_list_page(rows, page, page_size);
     return { data: out.data, total: out.total, total_elementos: out.total };
   },
@@ -75,7 +82,7 @@ const cobro_routes = define_routes({
   "POST /rest-cobro/propinas/repartir": async (ctx) => ctx.created(await repartir(ctx.data, ctx.actor, await ctx.body())),
   "GET /rest-cobro/propinas/historial": async (ctx) => {
     const { page, page_size } = nox_view_list_query(ctx.query);
-    const rows = (await ctx.data.findMany("rest_tip_payout", { limit: 5000 })).sort((a, b) => String(b.pagado_en).localeCompare(String(a.pagado_en))).map((r) => ({ ...r, payment_ids: undefined }));
+    const rows = (await ctx.data.findMany("rest_tip_payout", { limit: 5000 })).sort((a, b) => String(b.pagado_en).localeCompare(String(a.pagado_en))).map((r) => ({ ...r, payment_ids: undefined, _id: String(r.id), fecha: fecha(r.pagado_en), total: pesos(r.total_cents) }));
     const out = nox_view_list_page(rows, page, page_size);
     return { data: out.data, total: out.total, total_elementos: out.total };
   },
@@ -106,6 +113,8 @@ const cobro_routes = define_routes({
     const b = await ctx.body<{ pagos?: never[] }>();
     return ctx.created(await pagar(ctx.data, ctx.actor, ctx.params.id!, b.pagos as never));
   },
+  // Form «Cobrar» de la pestaña de la cuenta (#512): campos planos en pesos → un pago en centavos.
+  "POST /rest-cobro/:id/pagar-form": async (ctx) => ctx.created(await pagar(ctx.data, ctx.actor, ctx.params.id!, pago_de_form(await ctx.body<Record<string, unknown>>()) as never)),
   "POST /rest-cobro/:id/lista-precios": async (ctx) => {
     const b = await ctx.body<{ lista_precios?: string | null }>();
     return { data: await aplicar_lista(ctx.data, ctx.actor, ctx.params.id!, b.lista_precios ?? null) };
@@ -126,114 +135,158 @@ const cobro_routes = define_routes({
   "POST /rest-cobro/:id/facturar": async (ctx) => ctx.created(await solicitar_factura(ctx.data, ctx.actor, ctx.params.id!)),
 });
 
-const CAJA_PAGE = {
-  id: "restaurante.cortes-caja",
-  path: "cortes-de-caja",
-  permission: `subject.${SLUG}.rest-cobro.read`,
-  build: () =>
-    build_feature_shell_page({
-      id: "restaurante.cortes-caja",
+// ── Caja y reportes (UX v2 #512): pestañas entre las cuatro pantallas + totales (nox.stats) + view-list ──
+
+const READ_COBRO = `subject.${SLUG}.rest-cobro.read`;
+type Reporte = { id: string; path: string; label: string; subtitle: string };
+const REPORTES: Reporte[] = [
+  { id: "restaurante.cortes-caja", path: "cortes-de-caja", label: "Cortes de caja", subtitle: "Fondo inicial, efectivo esperado, contado y diferencia" },
+  { id: "restaurante.utilidad", path: "utilidad", label: "Utilidad", subtitle: "Ventas menos costo de receta, por platillo" },
+  { id: "restaurante.reparto-propinas", path: "reparto-de-propinas", label: "Propinas", subtitle: "Repartos de propinas ya hechos" },
+  { id: "restaurante.consolidado", path: "consolidado", label: "Consolidado", subtitle: "Ventas, costo, utilidad y propinas por sucursal" },
+];
+
+function reporte_page(r: Reporte, body: (data: KirletDataClient) => Promise<NoxUiNode[]>) {
+  return {
+    id: r.id,
+    path: r.path,
+    permission: READ_COBRO,
+    build: async ({ data }: { data: KirletDataClient }) => ({
+      id: r.id,
       owner: SUBJECT_ID,
-      title: "Cortes de caja",
-      props: {
-        basePath: "cortes-de-caja",
-        idKey: "id",
-        nameKey: "folio",
-        view: { title: "Cortes de caja", subtitle: "Restaurante · fondo inicial, efectivo esperado, contado y diferencia", pluralLabel: "cortes", singularLabel: "corte", emptyTitle: "Sin cortes" },
-        data: { list: `${API}/rest-cobro/caja/historial` },
-        table: {
-          columns: [
-            { key: "folio", label: "Caja", sortable: true, priority: 1 },
-            { key: "estado", label: "Estado", priority: 1 },
-            { key: "abierta_en", label: "Apertura", priority: 2 },
-            { key: "fondo_inicial_cents", label: "Fondo (centavos)", priority: 2 },
-            { key: "esperado_efectivo_cents", label: "Esperado (centavos)", priority: 2 },
-            { key: "contado_cents", label: "Contado (centavos)", priority: 2 },
-            { key: "diferencia_cents", label: "Diferencia (centavos)", priority: 1 },
-          ],
-          fillHeight: true,
-          serverQuery: true,
-          mobileCards: true,
-        },
+      title: r.label,
+      page: {
+        component: "nox.page",
+        props: { title: r.label, subtitle: `Restaurante · ${r.subtitle}` },
+        children: [tabs("Caja y reportes", REPORTES.map((x) => ({ id: x.path, label: x.label, href: ruta(x.path), active: x.id === r.id })), "restaurante-reportes-pestanas"), ...(await body(data))],
       },
     }),
-};
-
-function lista_page(o: { id: string; path: string; title: string; subtitle: string; list: string; name_key: string; columns: Array<{ key: string; label: string; priority?: number; sortable?: boolean }> }) {
-  return {
-    id: o.id,
-    path: o.path,
-    permission: `subject.${SLUG}.rest-cobro.read`,
-    build: () =>
-      build_feature_shell_page({
-        id: o.id,
-        owner: SUBJECT_ID,
-        title: o.title,
-        props: {
-          basePath: o.path,
-          idKey: "id",
-          nameKey: o.name_key,
-          view: { title: o.title, subtitle: o.subtitle, pluralLabel: "filas", singularLabel: "fila", emptyTitle: "Sin datos", emptyDescription: "No hay ventas en el periodo" },
-          data: { list: o.list },
-          table: { columns: o.columns.map((c) => ({ priority: 2, ...c })), fillHeight: true, serverQuery: true, mobileCards: true },
-        },
-      }),
   };
 }
 
-const UTILIDAD_PAGE = lista_page({
-  id: "restaurante.utilidad",
-  path: "utilidad",
-  title: "Utilidad",
-  subtitle: "Restaurante · ventas menos costo de receta, por platillo",
-  list: `${API}/rest-cobro/reportes/utilidad/lista`,
-  name_key: "nombre",
-  columns: [
-    { key: "periodo", label: "Periodo", sortable: true, priority: 1 },
-    { key: "nombre", label: "Platillo", priority: 1 },
-    { key: "cantidad", label: "Cantidad", priority: 2 },
-    { key: "ventas_cents", label: "Ventas (centavos)", priority: 2 },
-    { key: "costo_cents", label: "Costo (centavos)", priority: 2 },
-    { key: "utilidad_cents", label: "Utilidad (centavos)", priority: 1 },
-    { key: "margen_pct", label: "Margen %", priority: 1 },
-  ],
+const CAJA_PAGE = reporte_page(REPORTES[0]!, async (data) => {
+  const actual = await caja_actual(data, "").catch(() => null);
+  return [
+    actual
+      ? stats(
+          [
+            { label: "Caja abierta", value: String(actual.sesion.folio ?? "") },
+            { label: "Fondo inicial", value: pesos(actual.sesion.fondo_inicial_cents) },
+            { label: "Efectivo esperado", value: pesos(actual.esperado_efectivo_cents) },
+          ],
+          "restaurante-caja-actual",
+        )
+      : alerta("No hay caja abierta.", "info"),
+    nox_view_list({
+      anchor: "restaurante-cortes-lista",
+      source: "api://rest-cobro/caja/historial",
+      page_size: 15,
+      search: false,
+      title_key: "folio",
+      empty: "Sin cortes",
+      columns: [
+        { key: "folio", label: "Caja", mobile: true },
+        { key: "estado", label: "Estado", mobile: true, cells: [{ kind: "badge" }] },
+        { key: "apertura", label: "Apertura" },
+        { key: "fondo", label: "Fondo" },
+        { key: "esperado", label: "Esperado" },
+        { key: "contado", label: "Contado", mobile: true },
+        { key: "diferencia", label: "Diferencia", mobile: true },
+      ],
+    }),
+  ];
 });
 
-const CONSOLIDADO_PAGE = lista_page({
-  id: "restaurante.consolidado",
-  path: "consolidado",
-  title: "Consolidado de sucursales",
-  subtitle: "Restaurante · ventas, costo, utilidad y propinas por sucursal",
-  list: `${API}/rest-cobro/reportes/consolidado/lista`,
-  name_key: "sucursal",
-  columns: [
-    { key: "periodo", label: "Periodo", sortable: true, priority: 1 },
-    { key: "sucursal", label: "Sucursal", priority: 1 },
-    { key: "tickets", label: "Cuentas", priority: 2 },
-    { key: "ventas_cents", label: "Ventas (centavos)", priority: 1 },
-    { key: "costo_cents", label: "Costo (centavos)", priority: 2 },
-    { key: "utilidad_cents", label: "Utilidad (centavos)", priority: 1 },
-    { key: "ticket_promedio_cents", label: "Cuenta promedio (centavos)", priority: 2 },
-    { key: "propinas_cents", label: "Propinas (centavos)", priority: 2 },
-    { key: "participacion_pct", label: "% de ventas", priority: 2 },
-  ],
+const UTILIDAD_PAGE = reporte_page(REPORTES[1]!, async (data) => {
+  const u = await utilidad(data, {}).catch(() => null);
+  return [
+    ...(u
+      ? [
+          stats(
+            [
+              { label: "Ventas", value: pesos(u.total.ventas_cents) },
+              { label: "Costo", value: pesos(u.total.costo_cents) },
+              { label: "Utilidad", value: pesos(u.total.utilidad_cents) },
+              { label: "Margen", value: u.total.margen_pct === null ? "—" : `${u.total.margen_pct}%` },
+            ],
+            "restaurante-utilidad-totales",
+          ),
+          ...(u.aviso ? [alerta(u.aviso, "warning")] : []),
+        ]
+      : []),
+    nox_view_list({
+      anchor: "restaurante-utilidad-lista",
+      source: "api://rest-cobro/reportes/utilidad/lista",
+      page_size: 15,
+      search: false,
+      title_key: "nombre",
+      empty: "No hay ventas en el periodo",
+      columns: [
+        { key: "periodo", label: "Periodo" },
+        { key: "nombre", label: "Platillo", mobile: true },
+        { key: "cantidad", label: "Cantidad" },
+        { key: "ventas", label: "Ventas", mobile: true },
+        { key: "costo", label: "Costo" },
+        { key: "utilidad", label: "Utilidad", mobile: true },
+        { key: "margen", label: "Margen", mobile: true },
+      ],
+    }),
+  ];
 });
 
-const REPARTO_PAGE = lista_page({
-  id: "restaurante.reparto-propinas",
-  path: "reparto-de-propinas",
-  title: "Reparto de propinas",
-  subtitle: "Restaurante · repartos de propinas ya hechos",
-  list: `${API}/rest-cobro/propinas/historial`,
-  name_key: "regla",
-  columns: [
-    { key: "pagado_en", label: "Fecha", sortable: true, priority: 1 },
-    { key: "regla", label: "Regla", priority: 1 },
-    { key: "desde", label: "Desde", priority: 2 },
-    { key: "hasta", label: "Hasta", priority: 2 },
-    { key: "cuentas", label: "Cuentas", priority: 2 },
-    { key: "total_cents", label: "Total (centavos)", priority: 1 },
-  ],
+const REPARTO_PAGE = reporte_page(REPORTES[2]!, async () => [
+  nox_view_list({
+    anchor: "restaurante-propinas-lista",
+    source: "api://rest-cobro/propinas/historial",
+    page_size: 15,
+    search: false,
+    title_key: "regla",
+    empty: "Aún no hay repartos",
+    columns: [
+      { key: "fecha", label: "Fecha", mobile: true },
+      { key: "regla", label: "Regla", mobile: true },
+      { key: "desde", label: "Desde" },
+      { key: "hasta", label: "Hasta" },
+      { key: "cuentas", label: "Cuentas" },
+      { key: "total", label: "Total", mobile: true },
+    ],
+  }),
+]);
+
+const CONSOLIDADO_PAGE = reporte_page(REPORTES[3]!, async (data) => {
+  const c = await consolidado(data, {}).catch(() => null);
+  return [
+    ...(c
+      ? [
+          stats(
+            [
+              { label: "Cuentas", value: String(c.total.tickets) },
+              { label: "Ventas", value: pesos(c.total.ventas_cents) },
+              { label: "Utilidad", value: pesos(c.total.utilidad_cents) },
+              { label: "Propinas", value: pesos(c.total.propinas_cents) },
+            ],
+            "restaurante-consolidado-totales",
+          ),
+        ]
+      : []),
+    nox_view_list({
+      anchor: "restaurante-consolidado-lista",
+      source: "api://rest-cobro/reportes/consolidado/lista",
+      page_size: 15,
+      search: false,
+      title_key: "sucursal",
+      empty: "No hay ventas en el periodo",
+      columns: [
+        { key: "periodo", label: "Periodo" },
+        { key: "sucursal", label: "Sucursal", mobile: true },
+        { key: "tickets", label: "Cuentas" },
+        { key: "ventas", label: "Ventas", mobile: true },
+        { key: "utilidad", label: "Utilidad", mobile: true },
+        { key: "promedio", label: "Cuenta promedio" },
+        { key: "propinas", label: "Propinas" },
+      ],
+    }),
+  ];
 });
 
 export const cobro_module = define_module({
