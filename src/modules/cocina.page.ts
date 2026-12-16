@@ -61,11 +61,7 @@ async function estaciones(data: KirletDataClient, path: string, current: string,
   );
 }
 
-const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-/** Miniatura 44×44 (nox.html con img): la foto no debe agrandar el ticket de cocina. */
-const miniatura = (url: string, alt: string): NoxUiNode => ({ component: "nox.html", props: { html: '<img src="' + esc(url) + '" alt="' + esc(alt) + '" width="44" height="44" loading="lazy">', anchor: "restaurante-kds-miniatura" } }) as NoxUiNode;
-
-function linea_card(r: KdsRow, foto: string | undefined): NoxUiNode {
+function linea_card(r: KdsRow, _foto?: string): NoxUiNode {
   const cancelado = r.aviso === "CANCELADO";
   const detalle = [r.curso ? curso_txt(r.curso) : "", r.modificadores ? "+ " + r.modificadores : "", r.notas ? "_" + r.notas + "_" : "", r.aviso && !cancelado ? "**" + r.aviso + "**" : "", r.minutos + " min"].filter(Boolean).join(" · ");
   const btn = cancelado
@@ -73,7 +69,6 @@ function linea_card(r: KdsRow, foto: string | undefined): NoxUiNode {
     : boton(AVANZAR[r.estado_linea] ?? "Avanzar", "POST", "rest-comanda/linea/" + r.id + "/avanzar", "restaurante-kds-avanzar", { variant: r.estado_linea === "pendiente" ? "primary" : "secondary" });
   return fila(
     [
-      ...(foto ? [miniatura(foto, r.producto)] : []),
       md("**" + r.cantidad + " × " + r.producto + "** · " + detalle),
       insignia(cancelado ? "Cancelado" : (ESTADO[r.estado_linea] ?? r.estado_linea), cancelado ? "danger" : (TONE[r.estado_linea] ?? "neutral")),
       btn,
