@@ -13,3 +13,8 @@ Evidencia de la primera corrida: pendiente (sin base QA definida).
 - `qa-499-reqa.json`: 19 pasos, 0 fallas (app en :3299, memoria, menú fijo). Dentro de los `nox.page` ninguna referencia `api://` va en forma absoluta `api://m/…` (los `nox.feature-shell` siguen absolutos, como los arma el lanzador); las fuentes de lista/opciones responden 200 con la ruta que arma el lanzador; `restaurante-cuentas-lista` trae las cuentas abiertas; kds, expeditor, tiempos, todo el día y bitácora responden 200. Menú QR HTML: `GET /public/menu-qr?t=` 200 text/html, POST form-urlencoded → 201 HTML y el pedido en la bandeja; QR falso 401.
 - `captura-kds.json` se volvió a correr: 63 pasos, 0 fallas.
 - Límite: sin núcleo ni front en el box; la ruta en Firefox por el lanzador la confirma el re-QA.
+
+## #512 UX v2 (Teclada: cocina, cobrar, caja y reportes, ajustes, menú QR)
+
+- `ux-v2-teclada.json`: 30 pasos, 0 fallas (app en :3299, memoria, menú fijo con una foto). Cocina con pestañas de vista y de estación (conteo), tarjeta por cuenta y por platillo con foto, «Empezar» 200, «Lista» con view-list; Expeditor con totales, tarjetas, «Entregar» 200 y «Tiempos» en su pestaña; Todo el día con foto; pestaña «Cobrar» de la cuenta (precuenta, cobrar en pesos → pagada); Cortes, Utilidad, Propinas y Consolidado con pestañas y view-list 200; Ajustes por grupo (guardar y recargar) y Perfiles; menú QR con pestañas Menú/Pedir, tarjetas con foto, pedido JSON 201 y HTML con categorías plegables y foto, POST form 201.
+- Límite: sin núcleo ni front levantados; el render en el lanzador y el QA responsivo los hace Lupo.

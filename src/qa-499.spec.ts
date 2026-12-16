@@ -56,7 +56,7 @@ describe("bug 1 · las pantallas abren en el lanzador (pages[].leaf)", () => {
 describe("bug 2 · Ajustes guarda switches y números con Postgres (jsonb)", () => {
   test("el form completo de Ajustes se guarda (200) y se lee con su tipo", async () => {
     const api = make_api();
-    const spec = await api.call("GET", "/pages/restaurante.rest-settings");
+    const spec = await api.call("GET", "/pages/restaurante.rest-settings?grupo=pedidos_publicos");
     const form = walk(spec.json.page).find((n) => n.component === "nox.form")!;
     expect(form.props).toMatchObject({ method: "PUT", action: "api://rest-settings/values" });
     // Lo que manda el front: cada campo con su valor, y los cambios del usuario.
@@ -71,7 +71,7 @@ describe("bug 2 · Ajustes guarda switches y números con Postgres (jsonb)", () 
     expect(eff.api_limite_por_minuto).toBe(100);
     expect(eff.propinas_sugeridas).toEqual([10, 15, 20]);
     // Y la pantalla vuelve a pintar el switch encendido.
-    const again = await api.call("GET", "/pages/restaurante.rest-settings");
+    const again = await api.call("GET", "/pages/restaurante.rest-settings?grupo=pedidos_publicos");
     const sw = walk(again.json.page).find((n) => n.props?.name === "qr_mesa_activo")!;
     expect(sw.props!.value).toBe(true);
   });
@@ -93,7 +93,7 @@ describe("bug 3 · el form del menú QR manda t y qty_* en JSON", () => {
     const floor = await seed_floor(api);
     await api.call("PUT", "/rest-settings/values", { values: { qr_mesa_activo: true } });
     const qr = (await api.call("POST", "/rest-qr-token/issue", { table_id: floor.t1.id, label: "Mesa 1" })).json.data.token;
-    const spec = await api.call("GET", `/pages/restaurante.menu-publico?t=${encodeURIComponent(qr)}`);
+    const spec = await api.call("GET", `/pages/restaurante.menu-publico?t=${encodeURIComponent(qr)}&tab=pedir`);
     expect(spec.status).toBe(200);
     const form = walk(spec.json.page).find((n) => n.props?.anchor === "restaurante-menu-form")!;
     expect(form).toBeTruthy();

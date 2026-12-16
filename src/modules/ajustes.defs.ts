@@ -84,6 +84,51 @@ const GROUPS: Record<string, string> = {
   integraciones: "Integraciones",
 };
 
+const PERFILES = "perfiles";
+
+/**
+ * «Modos de operación» (UX v2 #512): una pestaña por grupo (nox.tabs) y una tarjeta con el form de ese
+ * grupo, en vez de un form larguísimo. «Perfiles» aplica un perfil de fábrica de un toque.
+ */
+export async function build_ajustes_page(grupo_raw: string, data: import("@opus-perpetuus/imperium-core-kit").KirletDataClient) {
+  const grupo = grupo_raw === PERFILES || grupo_raw in GROUPS ? grupo_raw : "operacion";
+  const values = await effective_settings(data, "");
+  const specs = Object.entries(SETTINGS_SPEC) as Array<[string, SettingSpec]>;
+  const tab_items = [
+    ...Object.entries(GROUPS).map(([g, label]) => ({ id: g, label, href: `/internal/rest-settings?grupo=${g}`, active: g === grupo, count: specs.filter(([, s]) => s.group === g).length })),
+    { id: PERFILES, label: "Perfiles", href: `/internal/rest-settings?grupo=${PERFILES}`, active: grupo === PERFILES },
+  ];
+  const card = (title: string, children: NoxUiNode[]): NoxUiNode => ({ component: "nox.card", props: { title, anchor: "restaurante-ajustes-grupo" }, text: title, children }) as NoxUiNode;
+  let body: NoxUiNode;
+  if (grupo === PERFILES) {
+    body = card("Perfiles de fábrica", [
+      { component: "nox.markdown-view", props: { content: "Aplica de un toque los ajustes típicos de un tipo de negocio. Después puedes afinar cada pestaña." } } as NoxUiNode,
+      {
+        component: "nox.form",
+        props: { method: "POST", action: "api://rest-settings/apply-profile", anchor: "restaurante-ajustes-perfil", confirm: "¿Aplicar este perfil? Cambia varios ajustes a la vez." },
+        children: [
+          { component: "nox.input-menu", props: { name: "profile", label: "Perfil", anchor: "field-profile", required: true, options: Object.entries(PROFILES).map(([id, p]) => opt(id, p.label)) } } as NoxUiNode,
+          { component: "nox.button", props: { text: "Aplicar perfil", anchor: "restaurante-ajustes-perfil-enviar" }, text: "Aplicar perfil" } as NoxUiNode,
+        ],
+      } as NoxUiNode,
+    ]);
+  } else {
+    const fields = specs.filter(([, s]) => s.group === grupo).map(([key, s]) => settings_field(key, s, (values as Record<string, unknown>)[key]));
+    fields.push({ component: "nox.button", props: { text: "Guardar", anchor: "restaurante-ajustes-guardar" }, text: "Guardar" } as NoxUiNode);
+    body = card(GROUPS[grupo]!, [{ component: "nox.form", props: { method: "PUT", action: "api://rest-settings/values", anchor: "restaurante-ajustes" }, children: fields } as NoxUiNode]);
+  }
+  return {
+    id: "restaurante.rest-settings",
+    owner: SUBJECT_ID,
+    title: "Modos de operación",
+    page: {
+      component: "nox.page",
+      props: { title: "Modos de operación", subtitle: "Restaurante · se cambian sin tocar código" },
+      children: [{ component: "nox.tabs", props: { label: "Grupos de ajustes", anchor: "restaurante-ajustes-grupos", items: tab_items } } as NoxUiNode, body],
+    },
+  };
+}
+
 export const settings_module = define_module({
   resource: "rest-settings",
   labels: { singular: "Ajuste", plural: "Modos de operación", read: "Ver modos de operación", write: "Editar modos de operación" },
@@ -94,27 +139,7 @@ export const settings_module = define_module({
       id: "restaurante.rest-settings",
       path: "rest-settings",
       permission: `subject.${SLUG}.rest-settings.read`,
-      build: async ({ data }) => {
-        const values = await effective_settings(data, "");
-        const children: NoxUiNode[] = [];
-        for (const [group, title] of Object.entries(GROUPS)) {
-          children.push({ component: "nox.markdown-view", props: { content: `### ${title}` } } as NoxUiNode);
-          for (const [key, spec] of Object.entries(SETTINGS_SPEC)) {
-            if ((spec as SettingSpec).group === group) children.push(settings_field(key, spec as SettingSpec, (values as Record<string, unknown>)[key]));
-          }
-        }
-        children.push({ component: "nox.button", props: { text: "Guardar", anchor: "restaurante-ajustes-guardar" }, text: "Guardar" } as NoxUiNode);
-        return {
-          id: "restaurante.rest-settings",
-          owner: SUBJECT_ID,
-          title: "Modos de operación",
-          page: {
-            component: "nox.page",
-            props: { title: "Modos de operación", subtitle: "Restaurante · se cambian sin tocar código" },
-            children: [{ component: "nox.form", props: { method: "PUT", action: "api://rest-settings/values", anchor: "restaurante-ajustes" }, children } as NoxUiNode],
-          },
-        };
-      },
+      build: async ({ url, data }) => build_ajustes_page(url?.searchParams.get("grupo") ?? "", data),
     },
   ],
 });

@@ -1,0 +1,157 @@
+{
+ "base": "http://127.0.0.1:3299",
+ "pasos": 30,
+ "fallas": 0,
+ "log": [
+  {
+   "step": "confirmar cuenta",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "cocina: pestañas de vista nox.tabs",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "cocina: pestañas de estación con conteo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "cocina: tarjeta por cuenta",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "cocina: tarjeta por platillo con foto",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "cocina: sin nox.link sueltos",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "cocina: clic Empezar 200",
+   "ok": true,
+   "extra": "Empezar"
+  },
+  {
+   "step": "cocina Lista: view-list y fuente 200",
+   "ok": true,
+   "extra": "api://rest-comanda/kds?station_id=rstn_7e71c8841d5145c6"
+  },
+  {
+   "step": "expeditor: totales nox.stats",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "expeditor: tarjeta por cuenta",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "expeditor: Entregar listos 200",
+   "ok": true,
+   "extra": "Entregar 1 listo"
+  },
+  {
+   "step": "expeditor Tiempos: fuente 200",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "todo el día: columna foto y fila con imagen",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "cobrar: totales y partidas",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "cobrar: Pedir precuenta 200",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "cobrar: form Cobrar 201 y cambio",
+   "ok": true,
+   "extra": 21500
+  },
+  {
+   "step": "cobrar: cuenta pagada",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "restaurante.cortes-caja: pestañas + view-list 200",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "restaurante.utilidad: pestañas + view-list 200",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "restaurante.reparto-propinas: pestañas + view-list 200",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "restaurante.consolidado: pestañas + view-list 200",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "ajustes: pestañas por grupo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "ajustes: Guardar grupo 200",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "ajustes: al recargar sale lo guardado",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "ajustes: aplicar perfil 200",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "menú QR: pestañas Menú/Pedir",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "menú QR: tarjetas con foto",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "menú QR Pedir: enviar JSON 201",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "menú QR HTML: índice, plegables y foto",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "step": "menú QR HTML: POST form → 201",
+   "ok": true,
+   "extra": ""
+  }
+ ]
+}

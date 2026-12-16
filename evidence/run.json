@@ -1,11 +1,12 @@
 {
   "feature": "restaurante",
-  "action": "Feature map por HTTP (app en :3299 con menú fijo): captura-kds (63/0), re-QA #499: listas-fuentes y menu-qr-html (19/0); bun test con root src",
-  "result": "captura-kds 63 pasos 0 fallas; qa-499-reqa 19 pasos 0 fallas; bun test exit 0 (206 pass)",
+  "action": "Feature map por HTTP (app en :3299, memoria, menú fijo con foto): UX v2 #512 parte Teclada (cocina, expeditor, todo el día, cobrar, caja y reportes, ajustes, menú QR); bun test con root src",
+  "result": "ux-v2-teclada 30 pasos 0 fallas; bun test exit 0 (218 pass, 0 fail)",
   "artifacts": [
     "evidence/restaurante/README.md",
     "evidence/restaurante/captura-kds.json",
     "evidence/restaurante/qa-499.json",
-    "evidence/restaurante/qa-499-reqa.json"
+    "evidence/restaurante/qa-499-reqa.json",
+    "evidence/restaurante/ux-v2-teclada.json"
   ]
 }

@@ -3,6 +3,8 @@ import { authenticate_api_key, create_api_key, rate_limit, read_api_key } from "
 import { sha256_hex } from "../domain/crypto.ts";
 import { rule_error } from "../domain/errors.ts";
 import { load_menu } from "../domain/menu.ts";
+import { touch_menu } from "../domain/comanda.ts";
+import { menu_cards, menu_tabs, tabs } from "../ui/nodes.ts";
 import {
   accept_public_order,
   body_from_form,
@@ -73,8 +75,14 @@ function esc(v: unknown): string {
   return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+/** Solo fotos http(s) o rutas del mismo sitio; nada de `javascript:` ni `data:`. */
+function foto_segura(v: unknown): string {
+  const u = String(v ?? "").trim();
+  return /^https?:\/\//i.test(u) || (u.startsWith("/") && !u.startsWith("//")) ? u : "";
+}
+
 function html_page(title: string, body: string, status = 200): Response {
-  const doc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:0 auto;padding:1rem}h1{font-size:1.4rem}fieldset{border:0;padding:0;margin:0 0 1rem}label{display:block;margin:.5rem 0}input,textarea{width:100%;box-sizing:border-box;padding:.4rem;font-size:1rem}input[type=number]{width:5rem}button{padding:.7rem 1.2rem;font-size:1rem}.alerta{background:#fff3cd;padding:.8rem;border-radius:.4rem}small{color:#555}</style></head><body>${body}</body></html>`;
+  const doc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:0 auto;padding:1rem}h1{font-size:1.4rem}fieldset{border:0;padding:0;margin:0 0 1rem}label{display:block;margin:.5rem 0}input,textarea{width:100%;box-sizing:border-box;padding:.4rem;font-size:1rem}input[type=number]{width:5rem}button{padding:.7rem 1.2rem;font-size:1rem}.alerta{background:#fff3cd;padding:.8rem;border-radius:.4rem}small{color:#555}.cats{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0 1rem}.cats a{padding:.3rem .7rem;border:1px solid #ccc;border-radius:1rem;text-decoration:none;color:inherit}details{border:1px solid #e3e3e3;border-radius:.5rem;margin:0 0 .7rem;padding:.3rem .7rem}summary{font-weight:600;font-size:1.1rem;padding:.4rem 0;cursor:pointer}.restaurante-menu-qr-platillo{display:flex;align-items:center;gap:.6rem}.restaurante-menu-qr-platillo img{width:64px;height:64px;object-fit:cover;border-radius:.4rem;flex:none}.restaurante-menu-qr-platillo span{flex:1}</style></head><body>${body}</body></html>`;
   return new Response(doc, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 
@@ -98,13 +106,17 @@ async function menu_qr_html(ctx: KirletCtx): Promise<Response> {
   const table = qr.t ? await ctx.data.findOne("rest_table", { id: qr.t }) : null;
   const subtitle = table ? `Mesa ${table.name}` : qr.k === "delivery" ? "Pedido a domicilio" : "Pedido para llevar";
   const parts: string[] = [`<input type="hidden" name="t" value="${esc(token)}">`];
-  for (const g of group_menu(await load_menu(qr.b, ctx.data))) {
-    parts.push(`<fieldset><h2>${esc(g.categoria)}</h2>`);
+  // UX v2 (#512): categorías plegables (la primera abierta) con índice arriba y foto de cada platillo.
+  const grupos = group_menu(await load_menu(qr.b, ctx.data));
+  if (grupos.length > 1) parts.push(`<nav class="cats" id="restaurante-menu-qr-categorias">${grupos.map((g, i) => `<a href="#cat-${i}">${esc(g.categoria)}</a>`).join("")}</nav>`);
+  grupos.forEach((g, i) => {
+    parts.push(`<details id="cat-${i}" class="restaurante-menu-qr-categoria"${i === 0 ? " open" : ""}><summary>${esc(g.categoria)} <small>(${g.platillos.length})</small></summary>`);
     for (const p of g.platillos) {
-      parts.push(`<label class="restaurante-menu-qr-platillo">${esc(p.nombre)} · $${(p.precio_cents / 100).toFixed(2)}${p.descripcion ? ` <small>${esc(p.descripcion)}</small>` : ""}<input type="number" name="qty_${esc(p.id)}" min="0" max="99" value="0"></label>`);
+      const foto = foto_segura(p.imagen);
+      parts.push(`<label class="restaurante-menu-qr-platillo">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy">` : ""}<span><b>${esc(p.nombre)}</b> · $${(p.precio_cents / 100).toFixed(2)}${p.descripcion ? `<br><small>${esc(p.descripcion)}</small>` : ""}</span><input type="number" name="qty_${esc(p.id)}" min="0" max="99" value="0" aria-label="Cantidad de ${esc(p.nombre)}"></label>`);
     }
-    parts.push(`</fieldset>`);
-  }
+    parts.push(`</details>`);
+  });
   const req = qr.k === "delivery" ? " required" : "";
   parts.push(`<label>Tu nombre<input name="nombre" maxlength="120"></label>`);
   parts.push(`<label>Teléfono<input name="telefono" type="tel" maxlength="40"${req}></label>`);
@@ -245,6 +257,25 @@ export const MENU_PAGE = {
         const table = qr.t ? await data.findOne("rest_table", { id: qr.t }) : null;
         subtitle = table ? `Mesa ${table.name}` : qr.k === "delivery" ? "Pedido a domicilio" : "Pedido para llevar";
         const menu = await load_menu(qr.b, data);
+        // UX v2 (#512): pestaña «Menú» con tarjetas con foto por categoría (solo mirar) y pestaña «Pedir»
+        // con el form de cantidades; así ninguna de las dos es una pantalla larguísima.
+        const base = `/tienda-restaurante/menu?t=${encodeURIComponent(token)}`;
+        const tab = url?.searchParams.get("tab") === "pedir" ? "pedir" : "menu";
+        const nav = tabs("Menú", [
+          { id: "menu", label: "Menú", href: base, active: tab === "menu" },
+          { id: "pedir", label: "Pedir", href: `${base}&tab=pedir`, active: tab === "pedir" },
+        ], "restaurante-menu-pestanas");
+        if (tab === "menu") {
+          const cats = await touch_menu(qr.b, data);
+          const activa = cats.find((c) => c.nombre === url?.searchParams.get("cat"))?.nombre ?? cats[0]?.nombre ?? "";
+          children = [
+            nav,
+            ...(cats.length > 1 ? [menu_tabs(cats, activa, (c) => `${base}&cat=${encodeURIComponent(c)}`)] : []),
+            menu_cards(cats.find((c) => c.nombre === activa)?.platillos ?? [], { anchor: "restaurante-menu-qr-tarjetas", categoria: (p) => p.category }),
+            { component: "nox.button", props: { text: "Hacer mi pedido", href: `${base}&tab=pedir`, variant: "primary", anchor: "restaurante-menu-ir-pedir" }, text: "Hacer mi pedido" } as NoxUiNode,
+          ];
+          return { id: "restaurante.menu-publico", owner: SUBJECT_ID, title: "Menú", page: { component: "nox.page", props: { title: "Menú", subtitle }, children } };
+        }
         const fields: NoxUiNode[] = [{ component: "nox.input-hidden", props: { name: "t", value: token } } as NoxUiNode];
         for (const g of group_menu(menu)) {
           fields.push({ component: "nox.markdown-view", props: { content: `### ${g.categoria}` } } as NoxUiNode);
@@ -264,7 +295,7 @@ export const MENU_PAGE = {
         }
         fields.push({ component: "nox.input-textarea", props: { name: "notas", label: "Notas para la cocina", anchor: "field-notas" } } as NoxUiNode);
         fields.push({ component: "nox.button", props: { text: "Enviar pedido", anchor: "restaurante-menu-enviar" }, text: "Enviar pedido" } as NoxUiNode);
-        children = [{ component: "nox.form", props: { method: "POST", action: "api://public/pedidos", anchor: "restaurante-menu-form" }, children: fields } as NoxUiNode];
+        children = [nav, { component: "nox.form", props: { method: "POST", action: "api://public/pedidos", anchor: "restaurante-menu-form" }, children: fields } as NoxUiNode];
       }
     } catch {
       children = [alert("Este código QR no es válido o ya no está vigente. Pide ayuda al personal.")];
