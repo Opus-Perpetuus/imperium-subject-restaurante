@@ -150,7 +150,7 @@ type Tab = "menu" | "borrador" | "comanda" | "mas" | "cobrar";
 
 async function cobrar_nodes(data: KirletDataClient, check: DomainRow): Promise<NoxUiNode[] | null> {
   try {
-    const mod_path = "./cobrar-tab.ts";
+    const mod_path = "./cobrar-tab.page.ts";
     const mod = (await import(mod_path)) as { build_cobrar_tab?: (data: KirletDataClient, check: DomainRow) => Promise<NoxUiNode[]> };
     return mod.build_cobrar_tab ? await mod.build_cobrar_tab(data, check) : null;
   } catch {
